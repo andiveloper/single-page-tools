@@ -397,17 +397,42 @@ $('hits').addEventListener('click',e=>{
   openDetail(places.find(x=>x.id===p.id));
 });
 
+// ---------- Adressen (Hash, damit es auch heruntergeladen per file:// geht) ----------
+// #/<ort>  ·  #/<ort>/7-tage  ·  #/<ort>/radar   – lassen sich als Lesezeichen speichern
+const urlFor=st=>st.v==='list'?location.pathname+location.search:'#/'+encodeURIComponent(st.id)+(st.v==='radar'?'/radar':st.tab==='days'?'/7-tage':'');
+const go=st=>history.pushState(st,'',urlFor(st));
+function parseHash(){const m=location.hash.match(/^#\/([^/]+)(?:\/(radar|7-tage))?\/?$/);return m&&{id:decodeURIComponent(m[1]),sub:m[2]||''};}
+const startRoute=parseHash();
+const tempPlaces={}; // per Lesezeichen geöffnete Orte, die nicht in der Liste stehen
+const findPlace=id=>places.find(x=>x.id===id)||tempPlaces[id]||(id===HOME.id?HOME:null);
+async function resolvePlace(id){
+  let p=findPlace(id);if(p)return p;
+  const m=/^g(\d+)$/.exec(id);if(!m)return null;
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/get?id=${m[1]}&language=de`);const h=await r.json();
+    if(h?.latitude==null)return null;
+    p={id,name:h.name,sub:[h.admin1,h.country_code!=='DE'?h.country:''].filter(Boolean).join(', '),lat:h.latitude,lon:h.longitude};
+    tempPlaces[id]=p;return p;}catch(e){return null;}
+}
+async function route(r){
+  const p=await resolvePlace(r.id);
+  if(!p){history.replaceState({v:'list'},'',urlFor({v:'list'}));showList();return;}
+  closeRadar();
+  openDetail(p);
+  if(r.sub==='7-tage'){go({v:'detail',id:p.id,tab:'days'});setTab('days');}
+  else if(r.sub==='radar')openRadar();
+}
+
 // ---------- Detail ----------
 let cur=null;
 function show(v){for(const id of['list','detail'])$(id).hidden=id!==v;window.scrollTo(0,0);}
 async function openDetail(p,fromHistory){
-  if(!fromHistory)history.pushState({v:'detail',id:p.id},'');
+  if(!fromHistory)go({v:'detail',id:p.id});
   cur=p;show('detail');setTab(history.state?.tab||'ov');
   $('dName').textContent=p.name;$('dTemp').textContent='–';$('dCond').textContent='Lädt …';$('dHL').textContent='';$('hL').innerHTML='';$('hR').innerHTML='';
   $('detail').style.background='#2c2c2e';
   try{renderDetail(await getWx(p));}catch(e){$('dCond').textContent='Vorhersage nicht verfügbar';}
 }
-$('back').addEventListener('click',()=>{if(history.state?.v==='detail')history.back();else{history.replaceState({v:'list'},'');showList();}});
+$('back').addEventListener('click',()=>{if(history.state?.v==='detail')history.go(history.state.tab==='days'?-2:-1);else{history.replaceState({v:'list'},'',urlFor({v:'list'}));showList();}});
 function showList(){closeRadar();show('list');refreshList();}
 
 function renderDetail(d){
@@ -536,7 +561,7 @@ $('tabbar').addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]')?.dataset.tab;if(!t)return;
   if(t==='radar'){openRadar();return;}
   if(t===tab)return;
-  if(t==='days'){history.pushState({v:'detail',id:cur.id,tab:'days'},'');setTab('days');}
+  if(t==='days'){go({v:'detail',id:cur.id,tab:'days'});setTab('days');}
   else if(history.state?.tab==='days')history.back();
   else setTab('ov');
 });
@@ -552,7 +577,7 @@ const BASES={
 const segSet=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)));
 function setBase(k){if(base)base.forEach(l=>rmap.removeLayer(l));base=BASES[k]().map(l=>l.addTo(rmap));prefs.base=k;savePrefs();segSet('baseSeg',k);}
 function openRadar(fromHistory){
-  if(!fromHistory&&$('radar').hidden)history.pushState({v:'radar',id:(cur||places[0]||HOME).id},'');
+  if(!fromHistory&&$('radar').hidden)go({v:'radar',id:(cur||places[0]||HOME).id});
   const p=cur||places[0]||HOME;
   $('radar').hidden=false;$('rbackName').textContent=p.name;document.body.style.overflow='hidden';
   if(!rmap){
@@ -572,9 +597,10 @@ function openRadar(fromHistory){
 function closeRadar(){if($('radar').hidden)return;play(false);$('radar').hidden=true;document.body.style.overflow='';}
 $('rback').addEventListener('click',()=>{if(history.state?.v==='radar')history.back();else closeRadar();});
 addEventListener('popstate',e=>{
+  if(!e.state&&parseHash()){route(parseHash());return;} // Adresse von Hand geändert
   const st=e.state||{v:'list'};
   if(st.v==='list'){showList();return;}
-  const p=places.find(x=>x.id===st.id)||cur;
+  const p=findPlace(st.id)||cur;
   if(!p){showList();return;}
   if(st.v==='detail'){closeRadar();if(cur!==p||$('detail').hidden)openDetail(p,true);else setTab(st.tab||'ov');}
   else if(st.v==='radar'){if(cur!==p||$('detail').hidden)openDetail(p,true);openRadar(true);}
@@ -677,8 +703,9 @@ document.addEventListener('keydown',e=>{if($('radar').hidden||e.target.id==='q')
 $('play').innerHTML=PLAY;
 
 // ---------- Start ----------
-history.replaceState({v:'list'},'');
+history.replaceState({v:'list'},'',urlFor({v:'list'}));
 refreshList();
+if(startRoute)route(startRoute);
 setInterval(()=>{if(!$('list').hidden)refreshList();else if(cur&&$('radar').hidden)getWx(cur,true).then(renderDetail).catch(()=>{})},10*60000);
 }
 </script>

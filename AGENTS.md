@@ -44,6 +44,9 @@ in den Browser-Verlauf ein:
 - Die Zurück-Taste des Handys geht genau eine Ebene zurück. Erst auf der Startansicht des Tools verlässt sie die Seite.
 - Zurück-Knöpfe in der App rufen `history.back()` auf, damit sie sich genauso verhalten wie die Taste.
 - Beim Laden mit einem Zustand im Verlauf (Neuladen, Vorwärts) die richtige Ansicht wiederherstellen oder sauber auf die Startansicht gehen.
+- Jede Ansicht hat eine eigene Adresse als Hash (`#/<ort>/radar` …), damit man sie als Lesezeichen speichern kann.
+  Hash statt Pfad, weil die heruntergeladene Datei per `file://` läuft. Beim Öffnen einer solchen Adresse liegt die
+  Startansicht darunter im Verlauf, sodass Zurück dorthin führt.
 
 ## Daten speichern
 
