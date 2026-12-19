@@ -202,6 +202,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let places=load(KEY,null);if(!Array.isArray(places))places=[HOME];
 const prefs=Object.assign({base:'sat',range:'2',src:'dwd',warn:false},load(PREF,{}));
 const savePrefs=()=>save(PREF,prefs);
+if(prefs.geo===undefined&&places.some(x=>x.id==='standort'))prefs.geo=true;
 
 // ---------- Wetter-Symbole & Farben ----------
 const kind=c=>c<=1?'clear':c===2?'partly':c===3?'cloud':c<=48?'fog':c<=67||(c>=80&&c<=82)?'rain':c<=86?'snow':'storm';
@@ -319,7 +320,7 @@ function endDrag(){
   if(drag.pending){clearTimeout(drag.pending.timer);drag=null;return;}
   const {from,to,del}=drag;drag=null;dragJustEnded=true;setTimeout(()=>{dragJustEnded=false},400);
   $('trash').classList.remove('show','hot');
-  if(del){places.splice(from,1);save(KEY,places);navigator.vibrate?.(20);}
+  if(del){if(places[from]?.id===GEO_ID){prefs.geo=false;savePrefs();geoNote('');}places.splice(from,1);save(KEY,places);navigator.vibrate?.(20);}
   else if(to!==from){places.splice(to,0,...places.splice(from,1));save(KEY,places);}
   renderList();
 }
@@ -336,14 +337,16 @@ function setGeo(pos){
   if(p.lat!==lat||p.lon!==lon){p.lat=lat;p.lon=lon;delete cache[GEO_ID];}
   save(KEY,places);
 }
+// prefs.geo merkt sich, dass der Standort einmal aktiviert wurde. Dann wird er bei jedem Laden wieder abgefragt,
+// solange das Handy den Zugriff nicht verweigert. Die Kachel behält bis dahin den letzten bekannten Ort.
 async function updateGeo(){
-  if(!places.some(x=>x.id===GEO_ID))return;
-  try{const st=await navigator.permissions?.query({name:'geolocation'});if(st&&st.state!=='granted')return;}catch(e){}
-  try{setGeo(await getPos());geoNote('');}catch(e){}
+  if(!prefs.geo)return;
+  try{const st=await navigator.permissions?.query({name:'geolocation'});if(st?.state==='denied'){geoNote(geoMsg({code:1}));return;}}catch(e){}
+  try{setGeo(await getPos());geoNote('');}catch(err){if(err?.code===1)geoNote(geoMsg(err));}
 }
 $('geoBtn').addEventListener('click',async()=>{
   const b=$('geoBtn');b.disabled=true;geoNote('');
-  try{setGeo(await getPos());renderList();refreshList();}
+  try{setGeo(await getPos());prefs.geo=true;savePrefs();renderList();refreshList();}
   catch(err){geoNote(geoMsg(err));}
   finally{b.disabled=false;}
 });
