@@ -8,7 +8,7 @@ Kleine Werkzeuge, jedes in genau einer HTML-Datei.
 
 | Tool | Beschreibung |
 | --- | --- |
-| ⛅ [Wetter](https://andiveloper.github.io/single-page-tools/wetter/) | Aktuelles Wetter und Vorhersage auf einen Blick. |
+| ⛅ [Wetter](https://andiveloper.github.io/single-page-tools/wetter/) | Vorhersage, Regenradar und Unwetterwarnungen vom DWD. |
 
 ## Idee
 
