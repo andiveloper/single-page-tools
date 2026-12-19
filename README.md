@@ -22,4 +22,6 @@ Kleine Werkzeuge, jedes in genau einer HTML-Datei.
 2. In der [`index.html`](index.html) eine neue Karte mit „Öffnen“ und Download-Knopf ergänzen.
 3. In dieser README in die Tabelle eintragen.
 
+Die verbindlichen Regeln (Design, Zurück-Taste, Speichern) stehen in [`AGENTS.md`](AGENTS.md).
+
 GitHub Pages veröffentlicht den Stand von `main` automatisch.
