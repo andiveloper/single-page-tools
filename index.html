@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>Single-Page Tools</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B0%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: rgba(0, 0, 0, 0.08);
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.1);
+      --radius: 20px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --surface: #1c1c1e;
+        --ink: #f5f5f7;
+        --muted: #98989d;
+        --line: rgba(255, 255, 255, 0.1);
+        --accent: #2997ff;
+        --accent-soft: rgba(41, 151, 255, 0.16);
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.47;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 56px 20px 48px; }
+
+    header { margin-bottom: 36px; }
+    header h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 3rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    header p { margin: 10px 0 0; font-size: 1.15rem; color: var(--muted); }
+
+    .tools { display: grid; gap: 16px; padding: 0; margin: 0; list-style: none; }
+    @media (min-width: 720px) { .tools { grid-template-columns: 1fr 1fr; } }
+
+    .tool {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .tool .icon {
+      flex: none;
+      width: 64px; height: 64px;
+      border-radius: 15px;
+      display: grid; place-items: center;
+      font-size: 34px;
+      background: var(--tile, linear-gradient(160deg, #5ac8fa, #007aff));
+      box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+    }
+    .tool .text { flex: 1; min-width: 0; }
+    .tool h2 { margin: 0; font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+    .tool p { margin: 2px 0 0; font-size: 0.92rem; color: var(--muted); }
+    .tool .actions { flex: none; display: flex; align-items: center; gap: 8px; }
+
+    .open {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 76px; height: 32px; padding: 0 16px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.95rem; font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .download {
+      display: grid; place-items: center;
+      width: 32px; height: 32px;
+      border-radius: 999px;
+      color: var(--accent);
+      text-decoration: none;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .download:hover { background: var(--accent-soft); }
+    .download svg { width: 22px; height: 22px; }
+    .open:active, .download:active { transform: scale(0.94); opacity: 0.7; }
+    .open:focus-visible, .download:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    footer { margin-top: 40px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Tools</h1>
+      <p>Kleine Helfer, jeder in einer einzigen HTML-Datei. Online öffnen oder herunterladen.</p>
+    </header>
+
+    <ul class="tools">
+      <li class="tool">
+        <div class="icon" aria-hidden="true">⛅</div>
+        <div class="text">
+          <h2>Wetter</h2>
+          <p>Aktuelles Wetter und Vorhersage auf einen Blick.</p>
+        </div>
+        <div class="actions">
+          <a class="open" href="wetter/">Öffnen</a>
+          <a class="download" href="wetter/index.html" download="wetter.html" aria-label="Wetter herunterladen" title="Herunterladen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v9M8 12.5l4 4 4-4"/></svg>
+          </a>
+        </div>
+      </li>
+    </ul>
+
+    <footer>
+      Heruntergeladene Dateien laufen direkt im Browser, ohne Installation.
+      · <a href="https://github.com/andiveloper/single-page-tools">GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>

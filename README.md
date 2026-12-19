@@ -1,0 +1,25 @@
+# Single-Page Tools
+
+Kleine Werkzeuge, jedes in genau einer HTML-Datei.
+
+**Öffnen: <https://andiveloper.github.io/single-page-tools/>**
+
+## Tools
+
+| Tool | Beschreibung |
+| --- | --- |
+| ⛅ [Wetter](https://andiveloper.github.io/single-page-tools/wetter/) | Aktuelles Wetter und Vorhersage auf einen Blick. |
+
+## Idee
+
+- **Eine Datei.** Jedes Tool ist eine einzelne `index.html` in einem eigenen Ordner.
+  Auf der Übersichtsseite lässt es sich herunterladen und läuft dann auch lokal, per Doppelklick im Browser.
+- **Schlicht.** Cleanes Design im Apple-Stil: Systemschrift, viel Weißraum, klare Icons, Hell- und Dunkelmodus.
+
+## Neues Tool
+
+1. Ordner anlegen: `mein-tool/index.html`.
+2. In der [`index.html`](index.html) eine neue Karte mit „Öffnen“ und Download-Knopf ergänzen.
+3. In dieser README in die Tabelle eintragen.
+
+GitHub Pages veröffentlicht den Stand von `main` automatisch.
