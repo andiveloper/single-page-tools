@@ -45,6 +45,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .card .h{grid-row:3;grid-column:2;font-size:14px;font-weight:500;text-align:right;align-self:end;white-space:nowrap}
 .card .t{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:6px}
 .card .t svg{flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25))}
+.spin{width:28px;height:28px;margin:6px 4px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin.sm{display:inline-block;width:12px;height:12px;margin:0 6px 0 0;border-width:2px;vertical-align:-1px}
 .geo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:6px;border-radius:14px;background:rgba(118,118,128,.24);color:#0a84ff;font-size:17px;font-weight:500}
 .geo-note{color:var(--mute);font-size:13px;text-align:center;margin:8px 12px 0}
 .hint{color:rgba(235,235,245,.45);font-size:12px;text-align:center;margin:6px 0 0}
@@ -79,20 +82,21 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .box .lab{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;padding:10px 14px 8px;border-bottom:.5px solid var(--hair);margin:0 0 0}
 .box .lab svg{opacity:.8}
 .box .txt{padding:10px 14px 0;font-size:15px}
-.bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:72px;padding:0 36px 0 14px;margin-top:14px}
-.bars .gl{position:absolute;left:14px;right:36px;height:0;border-top:.5px dashed rgba(255,255,255,.22);pointer-events:none;z-index:1}
+.bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:72px;padding:0 36px;margin-top:14px}
+.bars .gl{position:absolute;left:36px;right:36px;height:0;border-top:.5px dashed rgba(255,255,255,.22);pointer-events:none;z-index:1}
 .bars .gl.z{border-top-style:solid}
+.bars .gl span.l{left:auto;right:calc(100% + 6px)}
 .bars .gl span{position:absolute;left:calc(100% + 6px);top:0;transform:translateY(-50%);font-size:11px;font-weight:500;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bars div{flex:1;position:relative;height:100%}
 .bars i{position:absolute;left:0;right:0;bottom:0;border-radius:3px}
 .bars .bg{background:rgba(255,255,255,.17)}
 .bars .n .bg{background:rgba(255,255,255,.07)}
 .bars .a{background:var(--c)}
-.blab{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;padding:5px 36px 0 14px}
+.blab{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;padding:5px 36px 0}
 .key{display:flex;gap:14px;font-size:12px;color:var(--mute);padding:8px 14px 12px}
 .key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
 .key span+span::before{background:rgba(255,255,255,.3)}
-.wrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:8px 36px 0 14px;text-align:center}
+.wrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:8px 36px 0;text-align:center}
 .wrow div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600}
 .wrow svg{display:block}
 .wrow .y{color:#ffd60a}.wrow .r{color:#ff6961}
@@ -121,9 +125,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
   </div>
   <section class="hero"><div class="n" id="dName">–</div><div class="t" id="dTemp">–</div><div class="c" id="dCond"></div><div class="h" id="dHL"></div></section>
 
-  <div class="box" style="--c:var(--rain)"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="#fff"><path d="M6 1C6 1 2 5.5 2 8a4 4 0 0 0 8 0C10 5.5 6 1 6 1z"/></svg>Niederschlag · 24 Std</div><div class="txt" id="rainTxt">–</div><div class="bars" id="rainBars"></div><div class="blab" id="rainLab"></div><div class="key"><span>Menge in mm</span><span>Wahrscheinlichkeit</span></div></div>
+  <div class="box" style="--c:var(--rain)"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="#fff"><path d="M6 1C6 1 2 5.5 2 8a4 4 0 0 0 8 0C10 5.5 6 1 6 1z"/></svg>Niederschlag · 24 Std</div><div class="txt" id="rainTxt">–</div><div class="bars" id="rainBars"></div><div class="blab" id="rainLab"></div><div class="key"><span>Menge in mm</span><span>Wahrscheinlichkeit in %</span></div></div>
 
-  <div class="box" style="--c:#ffd60a"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="2.4" fill="#fff"/><path d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"/></svg>Sonne · 24 Std</div><div class="txt" id="sunTxt">–</div><div class="bars" id="sunBars"></div><div class="blab" id="sunLab"></div><div class="key"><span>Sonnenminuten pro Std</span><span>Bewölkung</span></div></div>
+  <div class="box" style="--c:#ffd60a"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="2.4" fill="#fff"/><path d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"/></svg>Sonne · 24 Std</div><div class="txt" id="sunTxt">–</div><div class="bars" id="sunBars"></div><div class="blab" id="sunLab"></div><div class="key"><span>Sonnenminuten pro Std</span><span>Bewölkung in %</span></div></div>
 
   <div class="box" style="--c:#e5e5ea"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M1 4h6.5a1.75 1.75 0 1 0-1.75-1.75M1 7h9a1.5 1.5 0 1 1-1.5 1.5"/></svg>Wind · 24 Std</div><div class="txt" id="windTxt">–</div><div class="bars" id="windBars"></div><div class="wrow" id="windRow"></div><div class="blab" id="windLab"></div><div class="key"><span>Wind in km/h</span><span>Böen</span></div></div>
 
@@ -252,23 +256,26 @@ function cardHTML(p,i){
   const bg=cur?sky(cur.weather_code,cur.is_day):'#2c2c2e';
   return `<div class="place" data-i="${i}">
     <button class="card" data-open="${i}" style="background:${bg}">
-      <div><div class="n">${esc(p.name)}</div><div class="s">${esc(p.id===GEO_ID?'Aktueller Standort':i===0&&p.id===HOME.id?'Mein Ort':p.sub)}</div></div>
-      <div class="t">${cur?icon(cur.weather_code,cur.is_day,40)+'<span>'+Math.round(cur.temperature_2m)+'°</span>':''}</div>
-      <div class="c">${cur?esc(txt(cur.weather_code)):'Lädt …'}</div>
+      <div><div class="n">${esc(p.name)}</div><div class="s">${p.id===GEO_ID&&geoLoading?'<span class="spin sm"></span>Standort wird ermittelt …':esc(p.id===GEO_ID?'Aktueller Standort':i===0&&p.id===HOME.id?'Mein Ort':p.sub)}</div></div>
+      <div class="t">${cur&&!(p.id===GEO_ID&&geoLoading&&p.lat==null)?icon(cur.weather_code,cur.is_day,40)+'<span>'+Math.round(cur.temperature_2m)+'°</span>':SPIN}</div>
+      <div class="c">${cur?esc(txt(cur.weather_code)):''}</div>
       <div class="h">${dl?`H:${Math.round(dl.temperature_2m_max[0])}° T:${Math.round(dl.temperature_2m_min[0])}°`:''}</div>
     </button>
   </div>`;
 }
+let geoLoading=false;
+const SPIN='<span class="spin" aria-label="Lädt"></span>';
 function renderList(){
+  if(drag&&!drag.pending)return; // während des Ziehens nicht neu aufbauen
   $('cards').innerHTML=places.length?places.map(cardHTML).join(''):'<p class="empty">Noch keine Orte. Suche oben nach einem Ort, um ihn hinzuzufügen.</p>';
   $('geoBtn').hidden=places.some(p=>p.id===GEO_ID);
   $('moveHint').hidden=!places.length;
 }
 async function refreshList(){
-  await updateGeo();
   renderList();
-  await Promise.all(places.map(p=>getWx(p).catch(()=>null)));
-  renderList();
+  const geo=updateGeo().then(()=>{const g=places.find(x=>x.id===GEO_ID);return g&&getWx(g).catch(()=>null);}).then(renderList);
+  await Promise.all(places.filter(p=>p.id!==GEO_ID||!geoLoading).map(p=>getWx(p).catch(()=>null).then(renderList)));
+  await geo;
 }
 $('cards').addEventListener('click',e=>{
   if(dragJustEnded){dragJustEnded=false;return;}
@@ -342,13 +349,16 @@ function setGeo(pos){
 async function updateGeo(){
   if(!prefs.geo)return;
   try{const st=await navigator.permissions?.query({name:'geolocation'});if(st?.state==='denied'){geoNote(geoMsg({code:1}));return;}}catch(e){}
+  geoLoading=true;renderList();
   try{setGeo(await getPos());geoNote('');}catch(err){if(err?.code===1)geoNote(geoMsg(err));}
+  finally{geoLoading=false;}
 }
 $('geoBtn').addEventListener('click',async()=>{
   const b=$('geoBtn');b.disabled=true;geoNote('');
-  try{setGeo(await getPos());prefs.geo=true;savePrefs();renderList();refreshList();}
+  geoLoading=true;
+  try{setGeo(await getPos());prefs.geo=true;savePrefs();geoLoading=false;refreshList();}
   catch(err){geoNote(geoMsg(err));}
-  finally{b.disabled=false;}
+  finally{b.disabled=false;geoLoading=false;}
 });
 
 // Suche
@@ -438,7 +448,9 @@ const num=v=>String(Math.round(v*100)/100).replace('.',',');
 function bars(id,lab,rows,scale){
   // rows: {t, a: Hauptbalken 0-100, b: Hintergrund 0-100, night, col, tip}
   // scale: {max} – Y-Achse mit Linien bei 0, Hälfte und Maximum, Zahlen rechts (Einheit steht in der Legende)
-  const grid=scale?[0,.5,1].map(f=>`<b class="gl${f?'':' z'}" style="bottom:${f*100}%"><span>${f?num(scale.max*f):'0'}</span></b>`).join(''):'';
+  // links: optional eigene Skala für die grauen Hintergrundbalken (z. B. %), sonst dieselbe wie rechts
+  const L=scale?.left??scale?.max,lu=scale?.leftUnit??'';
+  const grid=scale?[0,.5,1].map(f=>`<b class="gl${f?'':' z'}" style="bottom:${f*100}%"><span class="l">${f?num(L*f)+(f===1?lu:''):'0'}</span><span>${f?num(scale.max*f):'0'}</span></b>`).join(''):'';
   $(id).innerHTML=grid+rows.map(r=>`<div class="${r.night?'n':''}" title="${esc(r.tip)}"><i class="bg" style="height:${r.b}%"></i><i class="a" style="height:${r.a}%${r.col?';background:'+r.col:''}"></i></div>`).join('');
   $(lab).innerHTML=[0,6,12,18,23].filter(i=>rows[i]).map(i=>`<span>${i===0?'Jetzt':H2(rows[i].t)}</span>`).join('');
 }
@@ -459,7 +471,7 @@ function renderCharts(){
     msg=f===P[0]?`Es regnet gerade${wet.length<P.indexOf(l)+1?', mit Unterbrechungen,':''} bis etwa ${H2(l.t)}${day(l.t)}. Insgesamt etwa ${mm(sum)}.`
       :`Etwa ${mm(sum)} in den nächsten 24 Stunden. `+(wet.length===1?`Regen vor allem gegen ${H2(f.t)}${day(f.t)}.`:`Regen zwischen ${H2(f.t)}${day(f.t)} und ${H2(l.t)}${day(l.t)}.`);}
   $('rainTxt').textContent=msg;
-  bars('rainBars','rainLab',P.map(x=>({t:x.t,a:x.p>0?Math.max(4,x.p/pmax*100):0,b:x.pp,tip:`${H2(x.t)}: ${mm(x.p)}, ${x.pp}\u00a0%`})),{max:pmax});
+  bars('rainBars','rainLab',P.map(x=>({t:x.t,a:x.p>0?Math.max(4,x.p/pmax*100):0,b:x.pp,tip:`${H2(x.t)}: ${mm(x.p)}, ${x.pp}\u00a0%`})),{max:pmax,left:100});
 
   // Sonne
   const S=idx.map(i=>({t:h.time[i],m:(h.sunshine_duration?.[i]??0)/60,cc:h.cloud_cover?.[i]??0,night:!h.is_day[i]}));
@@ -468,7 +480,7 @@ function renderCharts(){
   const fh=v=>v<1?`${Math.round(v*60)}\u00a0Minuten`:`${String(Math.round(v*2)/2).replace('.',',')}\u00a0Stunden`;
   $('sunTxt').textContent=tot<.2?`Kaum oder keine Sonne in den nächsten 24 Stunden. Bewölkung tagsüber im Schnitt ${avgCC}\u00a0%.`
     :`Etwa ${fh(tot)} Sonne in den nächsten 24 Stunden, am sonnigsten gegen ${H2(best.t)}${day(best.t)}. Bewölkung tagsüber im Schnitt ${avgCC}\u00a0%.`;
-  bars('sunBars','sunLab',S.map(x=>({t:x.t,a:x.m>0?Math.max(4,x.m/60*100):0,b:x.cc,night:x.night,tip:`${H2(x.t)}: ${Math.round(x.m)} Min Sonne, ${x.cc}\u00a0% bewölkt${x.night?' (Nacht)':''}`})),{max:60});
+  bars('sunBars','sunLab',S.map(x=>({t:x.t,a:x.m>0?Math.max(4,x.m/60*100):0,b:x.cc,night:x.night,tip:`${H2(x.t)}: ${Math.round(x.m)} Min Sonne, ${x.cc}\u00a0% bewölkt${x.night?' (Nacht)':''}`})),{max:60,left:100});
 
   // Wind
   if(!h.wind_speed_10m){$('windTxt').textContent='Keine Winddaten verfügbar.';return;}
