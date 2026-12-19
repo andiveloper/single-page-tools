@@ -9,6 +9,7 @@ Kleine Werkzeuge, jedes in genau einer HTML-Datei.
 | Tool | Beschreibung |
 | --- | --- |
 | ⛅ [Wetter](https://andiveloper.github.io/single-page-tools/wetter/) | Vorhersage, Regenradar und Unwetterwarnungen vom DWD. |
+| 📝 [Notizen](https://andiveloper.github.io/single-page-tools/notizen/) | Markdown-Notizen in Ordnern, mit Vorschau, To-dos, Versionen und ZIP-Export. Alles bleibt im Browser. |
 
 ## Idee
 
