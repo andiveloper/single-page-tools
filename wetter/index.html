@@ -150,16 +150,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 <!-- ================= RADAR ================= -->
 <style>
 #radar{position:fixed;inset:0;z-index:50;background:#111}
+#radar .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 /* Tab-Leiste unten: sitzt immer über den Systemtasten bzw. der Gestenleiste (safe-area) */
 #detail{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);background:rgba(18,18,20,.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-top:.5px solid rgba(255,255,255,.14)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,1fr);padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);background:rgba(18,18,20,.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-top:.5px solid rgba(255,255,255,.14)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:50px;justify-content:center;font-size:11px;font-weight:600;color:rgba(255,255,255,.55)}
 .tabbar button.on{color:#fff}
 #rmap{position:absolute;inset:0}
 .leaflet-container{font:inherit}
 .leaflet-control-attribution{background:rgba(0,0,0,.45)!important;color:rgba(255,255,255,.7)!important;font-size:10px}
 .leaflet-control-attribution a{color:rgba(255,255,255,.8)!important}
-.fl{position:absolute;z-index:1000;background:rgba(30,30,32,.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.fl{position:absolute;z-index:1000;background:rgba(40,44,52,.62);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 4px 24px rgba(0,0,0,.3)}
 #rtop{top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .pill{background:rgba(30,30,32,.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:999px;min-height:40px;padding:0 14px;display:flex;align-items:center;gap:4px;font-weight:600;font-size:15px}
 .seg{display:flex;background:rgba(118,118,128,.28);border-radius:9px;padding:2px;gap:2px}
@@ -167,14 +168,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .seg button.on{background:rgba(255,255,255,.28);color:#fff}
 #rtop .seg{background:rgba(30,30,32,.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:999px;padding:4px}
 #rtop .seg button{border-radius:999px}
-#sheet{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(560px,calc(100% - 20px));border-radius:22px;padding:14px 16px 12px}
+#sheet{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 76px);width:min(560px,calc(100% - 20px));border-radius:16px;padding:0 0 12px;overflow:hidden}
+#sheet .lab{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;padding:10px 16px 8px;border-bottom:.5px solid var(--hair);margin-bottom:12px}
+#sheet>.row,#sheet>#slider,#sheet>.row2,#sheet>#rnote{margin-left:16px;margin-right:16px}
+#sheet>#slider{width:calc(100% - 32px)}
 .row{display:flex;align-items:center;gap:12px}
 #play{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}
 #stamp{flex:1}
 #stamp b{display:block;font-size:22px;font-weight:600;line-height:1.1}
 #stamp span{font-size:13px;color:var(--mute)}
 #stamp.fc span{color:var(--sun)}
-#rnow{color:#0a84ff;font-weight:600;font-size:15px;min-height:44px;padding:0 6px}
+#rnow{color:var(--rain);font-weight:600;font-size:15px;min-height:44px;padding:0 6px}
 #slider{width:100%;margin:10px 0 4px;accent-color:#fff;height:28px}
 .row2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:6px}
 #rnote{font-size:12px;color:var(--mute);margin-top:8px;min-height:16px}
@@ -185,11 +189,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 <section id="radar" hidden>
   <div id="rmap"></div>
   <div id="rtop" class="fl">
-    <button class="pill" id="rback"><svg width="10" height="16" viewBox="0 0 12 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg> <span id="rbackName">Zurück</span></button>
+    <button class="pill" id="rback"><svg width="10" height="16" viewBox="0 0 12 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg> <span>Orte</span></button>
     <div class="seg" id="baseSeg"><button data-v="sat">Satellit</button><button data-v="map">Karte</button><button data-v="dark">Dunkel</button></div>
   </div>
   <div id="legend" class="fl">Niederschlag<i></i><div><span>leicht</span><span>stark</span></div></div>
   <div id="sheet" class="fl">
+    <div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.6"><path d="M1 3l3-1.5 4 1.5 3-1.5V9L8 10.5 4 9 1 10.5z"/></svg><span id="rplace">Regenradar</span></div>
     <div class="row">
       <button id="play" aria-label="Abspielen"></button>
       <div id="stamp"><b>–</b><span>Radar lädt …</span></div>
@@ -552,18 +557,23 @@ function renderCharts(){
 // ---------- Tabs unten: Übersicht, Regenradar (öffnet das Vollbild-Radar), 7 Tage ----------
 // 7 Tage steht im Verlauf: die Zurück-Taste führt von dort erst zur Übersicht, dann zur Ortsliste.
 let tab='ov';
+// Übersicht ist die Basis; 7 Tage und Regenradar liegen eine Ebene darüber und ersetzen sich gegenseitig.
+const markTab=t=>{for(const b of $('tabbar').children)b.classList.toggle('on',b.dataset.tab===t);};
 function setTab(t){
   tab=t;$('tabOv').hidden=t!=='ov';$('tabDays').hidden=t!=='days';
-  for(const b of $('tabbar').children)b.classList.toggle('on',b.dataset.tab===t);
+  markTab($('radar').hidden?t:'radar');
   window.scrollTo(0,0);
 }
 $('tabbar').addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]')?.dataset.tab;if(!t)return;
-  if(t==='radar'){openRadar();return;}
-  if(t===tab)return;
-  if(t==='days'){go({v:'detail',id:cur.id,tab:'days'});setTab('days');}
-  else if(history.state?.tab==='days')history.back();
-  else setTab('ov');
+  const now=$('radar').hidden?tab:'radar';
+  if(t===now)return;
+  const onTop=history.state?.v==='radar'||history.state?.tab==='days';
+  if(t==='ov'){if(onTop)history.back();else{closeRadar();setTab('ov');}return;}
+  const st=t==='radar'?{v:'radar',id:cur.id}:{v:'detail',id:cur.id,tab:'days'};
+  if(onTop)history.replaceState(st,'',urlFor(st));else go(st);
+  if(t==='radar'){openRadar(true);}
+  else{closeRadar();setTab('days');}
 });
 
 // ---------- Radar (Vollbild) ----------
@@ -579,7 +589,7 @@ function setBase(k){if(base)base.forEach(l=>rmap.removeLayer(l));base=BASES[k]()
 function openRadar(fromHistory){
   if(!fromHistory&&$('radar').hidden)go({v:'radar',id:(cur||places[0]||HOME).id});
   const p=cur||places[0]||HOME;
-  $('radar').hidden=false;$('rbackName').textContent=p.name;document.body.style.overflow='hidden';
+  $('radar').hidden=false;$('rplace').textContent='Regenradar · '+p.name;document.body.style.overflow='hidden';markTab('radar');
   if(!rmap){
     rmap=L.map('rmap',{zoomControl:false,maxZoom:16}).setView([p.lat,p.lon],8);
     rmap.createPane('labels');rmap.getPane('labels').style.zIndex=450;rmap.getPane('labels').style.pointerEvents='none';
@@ -594,8 +604,8 @@ function openRadar(fromHistory){
     setTimeout(()=>rmap.invalidateSize(),30);rmap.setView([p.lat,p.lon],8);rpin.setLatLng([p.lat,p.lon]);
   }
 }
-function closeRadar(){if($('radar').hidden)return;play(false);$('radar').hidden=true;document.body.style.overflow='';}
-$('rback').addEventListener('click',()=>{if(history.state?.v==='radar')history.back();else closeRadar();});
+function closeRadar(){if($('radar').hidden)return;play(false);$('radar').hidden=true;document.body.style.overflow='';markTab(tab);}
+$('rback').addEventListener('click',()=>{if(history.state?.v==='radar')history.go(-2);else{closeRadar();showList();}});
 addEventListener('popstate',e=>{
   if(!e.state&&parseHash()){route(parseHash());return;} // Adresse von Hand geändert
   const st=e.state||{v:'list'};
