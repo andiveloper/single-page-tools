@@ -25,15 +25,19 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 
 <!-- ================= LISTE ================= -->
 <style>
-#list .top{display:flex;justify-content:flex-end;min-height:44px}
-#list .top button{color:#0a84ff;font-size:17px;padding:0 4px;min-height:44px}
-#list h1{font-size:34px;font-weight:700;margin:2px 0 10px;letter-spacing:.2px}
+#list h1{font-size:34px;font-weight:700;margin:28px 0 10px;letter-spacing:.2px}
 .search{display:flex;align-items:center;gap:8px;background:rgba(118,118,128,.24);border-radius:12px;padding:0 10px;height:40px;margin-bottom:16px}
 .search svg{flex:none;opacity:.6}
 .search input{flex:1;height:40px;font-size:17px;outline:none}
 .search input::placeholder{color:rgba(235,235,245,.6)}
-.place{position:relative;display:flex;align-items:stretch;gap:10px;margin-bottom:10px;transition:transform .2s}
-.card{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;border-radius:20px;padding:14px 16px 12px;min-height:112px;background:#333;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08)}
+.place{position:relative;display:flex;align-items:stretch;margin-bottom:10px;transition:transform .2s;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.place.drag{transition:none;z-index:5}
+.place.drag.out{opacity:.45}
+.trash{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:40;display:flex;align-items:center;gap:8px;height:52px;padding:0 22px;border-radius:26px;background:rgba(44,44,46,.85);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff;font-size:15px;font-weight:600;white-space:nowrap;transform:translate(-50%,140%);transition:transform .2s,background .15s;pointer-events:none}
+.trash.show{transform:translate(-50%,0)}
+.trash.hot{background:var(--red)}
+.place.drag .card{transform:scale(1.03);box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 .5px rgba(255,255,255,.12)}
+.card{flex:1;transition:transform .15s,box-shadow .15s;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;border-radius:20px;padding:14px 16px 12px;min-height:112px;background:#333;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08)}
 .card .n{font-size:22px;font-weight:700;line-height:1.15}
 .card .s{font-size:14px;font-weight:500;opacity:.9}
 .card .t{font-size:52px;font-weight:300;line-height:1;grid-row:span 2;align-self:start}
@@ -41,9 +45,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .card .h{grid-row:3;grid-column:2;font-size:14px;font-weight:500;text-align:right;align-self:end;white-space:nowrap}
 .card .t{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:6px}
 .card .t svg{flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25))}
-.del{flex:none;width:44px;padding:0;display:none;place-items:center}
-#list.edit .del{display:grid}
-.del span{width:26px;height:26px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:22px;line-height:1;font-weight:600}
+.geo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:6px;border-radius:14px;background:rgba(118,118,128,.24);color:#0a84ff;font-size:17px;font-weight:500}
+.geo-note{color:var(--mute);font-size:13px;text-align:center;margin:8px 12px 0}
+.hint{color:rgba(235,235,245,.45);font-size:12px;text-align:center;margin:6px 0 0}
 .hits button{display:block;width:100%;text-align:left;padding:12px 4px;border-bottom:.5px solid rgba(255,255,255,.12);min-height:44px;font-size:17px}
 .hits small{color:rgba(235,235,245,.6);font-size:14px;margin-left:6px}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
@@ -51,11 +55,13 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .foot a{color:inherit}
 </style>
 <main id="list" class="view"><div class="col">
-  <div class="top"><button id="editBtn">Bearbeiten</button></div>
   <h1>Wetter</h1>
   <label class="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="q" type="search" placeholder="Nach Stadt oder Ort suchen" aria-label="Ort suchen" autocomplete="off"></label>
   <div id="hits" class="hits"></div>
   <div id="cards"></div>
+  <div id="geoBox"><button class="geo" id="geoBtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.6 1.4L1.8 6.9c-.6.3-.5 1.1.1 1.2l5.3 1 1 5.3c.1.6.9.7 1.2.1l5.5-12.8c.2-.4-.2-.8-.6-.6z"/></svg>Aktuellen Standort verwenden</button><p class="geo-note" id="geoNote" hidden></p></div>
+  <p class="hint" id="moveHint">Lange drücken zum Verschieben, zur Seite oder auf den Papierkorb ziehen zum Löschen</p>
+  <div class="trash" id="trash" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10"/></svg>Zum Löschen hierher ziehen</div>
   <p class="foot">Radar &amp; Warnungen: <a href="https://maps.dwd.de" target="_blank" rel="noopener">Deutscher Wetterdienst</a> · Vorhersage: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (DWD ICON)</p>
 </div></main>
 
@@ -239,35 +245,108 @@ async function getWx(p,force){
 }
 
 // ---------- Liste ----------
-let editing=false;
+const GEO_ID='standort';
 function cardHTML(p,i){
   const d=cache[p.id]?.d,cur=d?.current,dl=d?.daily;
   const bg=cur?sky(cur.weather_code,cur.is_day):'#2c2c2e';
   return `<div class="place" data-i="${i}">
     <button class="card" data-open="${i}" style="background:${bg}">
-      <div><div class="n">${esc(p.name)}</div><div class="s">${esc(i===0&&p.id===HOME.id?'Mein Ort':p.sub)}</div></div>
+      <div><div class="n">${esc(p.name)}</div><div class="s">${esc(p.id===GEO_ID?'Aktueller Standort':i===0&&p.id===HOME.id?'Mein Ort':p.sub)}</div></div>
       <div class="t">${cur?icon(cur.weather_code,cur.is_day,40)+'<span>'+Math.round(cur.temperature_2m)+'°</span>':''}</div>
       <div class="c">${cur?esc(txt(cur.weather_code)):'Lädt …'}</div>
       <div class="h">${dl?`H:${Math.round(dl.temperature_2m_max[0])}° T:${Math.round(dl.temperature_2m_min[0])}°`:''}</div>
     </button>
-    <button class="del" data-del="${i}" aria-label="${esc(p.name)} entfernen"><span>−</span></button>
   </div>`;
 }
 function renderList(){
   $('cards').innerHTML=places.length?places.map(cardHTML).join(''):'<p class="empty">Noch keine Orte. Suche oben nach einem Ort, um ihn hinzuzufügen.</p>';
+  $('geoBtn').hidden=places.some(p=>p.id===GEO_ID);
+  $('moveHint').hidden=!places.length;
 }
 async function refreshList(){
+  await updateGeo();
   renderList();
   await Promise.all(places.map(p=>getWx(p).catch(()=>null)));
   renderList();
 }
 $('cards').addEventListener('click',e=>{
-  const del=e.target.closest('[data-del]');
-  if(del){places.splice(+del.dataset.del,1);save(KEY,places);renderList();return;}
+  if(dragJustEnded){dragJustEnded=false;return;}
   const op=e.target.closest('[data-open]');
-  if(op&&!editing)openDetail(places[+op.dataset.open]);
+  if(op)openDetail(places[+op.dataset.open]);
 });
-$('editBtn').addEventListener('click',()=>{editing=!editing;$('list').classList.toggle('edit',editing);$('editBtn').textContent=editing?'Fertig':'Bearbeiten'});
+
+
+// Lange drücken und ziehen: hoch/runter verschiebt, zur Seite an den Rand oder auf den Papierkorb löscht
+let drag=null,dragJustEnded=false;
+$('cards').addEventListener('contextmenu',e=>{if(e.target.closest('.place'))e.preventDefault();});
+$('cards').addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.place');if(!el||e.button>0)return;
+  const start={x:e.clientX,y:e.clientY,id:e.pointerId,el};
+  start.timer=setTimeout(()=>beginDrag(start),450);
+  drag={pending:start};
+});
+function beginDrag(s){
+  if(!drag||drag.pending!==s)return;
+  const els=[...$('cards').querySelectorAll('.place')];
+  const from=els.indexOf(s.el);
+  const rects=els.map(x=>x.getBoundingClientRect());
+  drag={el:s.el,els,from,to:from,x0:s.x,y0:s.y,rects,del:false,step:rects[1]?rects[1].top-rects[0].top:rects[0].height+10};
+  s.el.classList.add('drag');$('trash').classList.add('show');
+  navigator.vibrate?.(15);
+}
+addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(drag.pending){const s=drag.pending;if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>8){clearTimeout(s.timer);drag=null;}return;}
+  const dy=e.clientY-drag.y0,dx=e.clientX-drag.x0;
+  drag.el.style.transform=`translate(${dx}px,${dy}px)`;
+  const tr=$('trash').getBoundingClientRect();
+  const onTrash=e.clientY>tr.top-24&&e.clientX>tr.left-30&&e.clientX<tr.right+30;
+  drag.del=onTrash||Math.abs(dx)>drag.rects[drag.from].width*.4;
+  drag.el.classList.toggle('out',drag.del);$('trash').classList.toggle('hot',drag.del);
+  const mid=drag.rects[drag.from].top+drag.rects[drag.from].height/2+dy;
+  let to=drag.rects.findIndex(r=>mid<r.top+r.height/2);if(to<0)to=drag.els.length-1;
+  if(to>drag.from)to=Math.max(drag.from,drag.rects.findLastIndex(r=>mid>r.top+r.height/2));
+  if(drag.del)to=drag.from;
+  drag.to=to;
+  drag.els.forEach((x,i)=>{if(x===drag.el)return;
+    const off=drag.from<to&&i>drag.from&&i<=to?-drag.step:drag.from>to&&i<drag.from&&i>=to?drag.step:0;
+    x.style.transform=off?`translateY(${off}px)`:'';});
+});
+// Während des Ziehens nicht scrollen
+addEventListener('touchmove',e=>{if(drag&&!drag.pending)e.preventDefault();},{passive:false});
+function endDrag(){
+  if(!drag)return;
+  if(drag.pending){clearTimeout(drag.pending.timer);drag=null;return;}
+  const {from,to,del}=drag;drag=null;dragJustEnded=true;setTimeout(()=>{dragJustEnded=false},400);
+  $('trash').classList.remove('show','hot');
+  if(del){places.splice(from,1);save(KEY,places);navigator.vibrate?.(20);}
+  else if(to!==from){places.splice(to,0,...places.splice(from,1));save(KEY,places);}
+  renderList();
+}
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+
+// Aktueller Standort: einmal erlauben, danach wird er bei jedem Laden der Liste still aktualisiert
+const geoNote=m=>{$('geoNote').textContent=m||'';$('geoNote').hidden=!m;};
+const getPos=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:0});navigator.geolocation.getCurrentPosition(ok,no,{maximumAge:5*60000,timeout:15000});});
+const geoMsg=err=>err?.code===1?'Standortzugriff ist blockiert. Du kannst ihn in den Browser-Einstellungen für diese Seite erlauben.':'Standort konnte gerade nicht ermittelt werden.';
+function setGeo(pos){
+  const lat=+pos.coords.latitude.toFixed(3),lon=+pos.coords.longitude.toFixed(3);
+  let p=places.find(x=>x.id===GEO_ID);
+  if(!p){p={id:GEO_ID,name:'Mein Standort',sub:'Aktueller Standort'};places.unshift(p);}
+  if(p.lat!==lat||p.lon!==lon){p.lat=lat;p.lon=lon;delete cache[GEO_ID];}
+  save(KEY,places);
+}
+async function updateGeo(){
+  if(!places.some(x=>x.id===GEO_ID))return;
+  try{const st=await navigator.permissions?.query({name:'geolocation'});if(st&&st.state!=='granted')return;}catch(e){}
+  try{setGeo(await getPos());geoNote('');}catch(e){}
+}
+$('geoBtn').addEventListener('click',async()=>{
+  const b=$('geoBtn');b.disabled=true;geoNote('');
+  try{setGeo(await getPos());renderList();refreshList();}
+  catch(err){geoNote(geoMsg(err));}
+  finally{b.disabled=false;}
+});
 
 // Suche
 let st=null,hits=[];
