@@ -73,27 +73,32 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .box .lab{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;padding:10px 14px 8px;border-bottom:.5px solid var(--hair);margin:0 0 0}
 .box .lab svg{opacity:.8}
 .box .txt{padding:10px 14px 0;font-size:15px}
-.bars{display:flex;align-items:flex-end;gap:2px;height:72px;padding:0 14px;margin-top:12px}
+.bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:72px;padding:0 36px 0 14px;margin-top:14px}
+.bars .gl{position:absolute;left:14px;right:36px;height:0;border-top:.5px dashed rgba(255,255,255,.22);pointer-events:none;z-index:1}
+.bars .gl.z{border-top-style:solid}
+.bars .gl span{position:absolute;left:calc(100% + 6px);top:0;transform:translateY(-50%);font-size:11px;font-weight:500;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bars div{flex:1;position:relative;height:100%}
 .bars i{position:absolute;left:0;right:0;bottom:0;border-radius:3px}
 .bars .bg{background:rgba(255,255,255,.17)}
 .bars .n .bg{background:rgba(255,255,255,.07)}
 .bars .a{background:var(--c)}
-.blab{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;padding:5px 14px 0}
+.blab{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;padding:5px 36px 0 14px}
 .key{display:flex;gap:14px;font-size:12px;color:var(--mute);padding:8px 14px 12px}
 .key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
 .key span+span::before{background:rgba(255,255,255,.3)}
-.wrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:8px 14px 0;text-align:center}
+.wrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:8px 36px 0 14px;text-align:center}
 .wrow div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600}
 .wrow svg{display:block}
 .wrow .y{color:#ffd60a}.wrow .r{color:#ff6961}
-.day{display:grid;grid-template-columns:4.2em 2.4em 2.6em minmax(0,1fr) 2.6em;align-items:center;gap:8px;padding:0 14px;min-height:50px;border-top:.5px solid var(--hair);font-size:18px;font-weight:500}
+.day{display:grid;grid-template-columns:3.4em 2.6em minmax(0,1fr) minmax(0,1fr) 2.4em;align-items:center;gap:8px;padding:6px 14px;min-height:58px;border-top:.5px solid var(--hair);font-size:18px;font-weight:500}
+.day .val{display:flex;align-items:center;gap:5px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.day .val svg{flex:none;opacity:.75}
+.day .val.dry{color:var(--mute)}
+.day .val.y{color:#ffd60a}.day .val.r{color:#ff6961}
+.day .tt{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;font-variant-numeric:tabular-nums}
 .day:first-of-type{border-top:0}
-.day .lo{color:var(--mute);text-align:right}
+.day .lo{color:var(--mute);font-size:16px}
 .day .pp{font-size:12px;color:var(--rain);font-weight:600;text-align:center;line-height:1.1}
-.rng{position:relative;height:5px;border-radius:3px;background:rgba(0,0,0,.22)}
-.rng i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#8ed7ff,#a6e36e,#ffd60a,#ff9f0a)}
-.rng b{position:absolute;top:-2px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,.25);transform:translateX(-50%)}
 #mini{height:220px;position:relative}
 #mini .leaflet-container{background:#1c2230}
 #miniTap{position:absolute;inset:0;z-index:600;display:flex;align-items:flex-end;justify-content:center;padding:12px}
@@ -110,9 +115,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
   </div>
   <section class="hero"><div class="n" id="dName">–</div><div class="t" id="dTemp">–</div><div class="c" id="dCond"></div><div class="h" id="dHL"></div></section>
 
-  <div class="box" style="--c:var(--rain)"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="#fff"><path d="M6 1C6 1 2 5.5 2 8a4 4 0 0 0 8 0C10 5.5 6 1 6 1z"/></svg>Niederschlag · 24 Std</div><div class="txt" id="rainTxt">–</div><div class="bars" id="rainBars"></div><div class="blab" id="rainLab"></div><div class="key"><span>Menge</span><span>Wahrscheinlichkeit</span></div></div>
+  <div class="box" style="--c:var(--rain)"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="#fff"><path d="M6 1C6 1 2 5.5 2 8a4 4 0 0 0 8 0C10 5.5 6 1 6 1z"/></svg>Niederschlag · 24 Std</div><div class="txt" id="rainTxt">–</div><div class="bars" id="rainBars"></div><div class="blab" id="rainLab"></div><div class="key"><span>Menge in mm</span><span>Wahrscheinlichkeit</span></div></div>
 
-  <div class="box" style="--c:#ffd60a"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="2.4" fill="#fff"/><path d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"/></svg>Sonne · 24 Std</div><div class="txt" id="sunTxt">–</div><div class="bars" id="sunBars"></div><div class="blab" id="sunLab"></div><div class="key"><span>Sonnenminuten</span><span>Bewölkung</span></div></div>
+  <div class="box" style="--c:#ffd60a"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="2.4" fill="#fff"/><path d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"/></svg>Sonne · 24 Std</div><div class="txt" id="sunTxt">–</div><div class="bars" id="sunBars"></div><div class="blab" id="sunLab"></div><div class="key"><span>Sonnenminuten pro Std</span><span>Bewölkung</span></div></div>
 
   <div class="box" style="--c:#e5e5ea"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M1 4h6.5a1.75 1.75 0 1 0-1.75-1.75M1 7h9a1.5 1.5 0 1 1-1.5 1.5"/></svg>Wind · 24 Std</div><div class="txt" id="windTxt">–</div><div class="bars" id="windBars"></div><div class="wrow" id="windRow"></div><div class="blab" id="windLab"></div><div class="key"><span>Wind in km/h</span><span>Böen</span></div></div>
 
@@ -227,7 +232,7 @@ async function getWx(p,force){
    '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility'+
    '&minutely_15=precipitation&forecast_minutely_15=12'+
    '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,sunshine_duration'+
-   '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset'+
+   '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset'+
    '&models=icon_seamless&timezone=auto&forecast_days=7';
   const r=await fetch(u);if(!r.ok)throw new Error('wx');
   const d=await r.json();cache[p.id]={at:Date.now(),d};return d;
@@ -311,11 +316,17 @@ function renderDetail(d){
   lastD=d;renderCharts();
 
   // Tage
-  const lo=Math.min(...dl.temperature_2m_min),hi=Math.max(...dl.temperature_2m_max),sp=Math.max(1,hi-lo);
+  // Pro Tag: Symbol + Regenwahrscheinlichkeit, Regenmenge, max. Wind mit Richtung, Höchst- über Tiefstwert
+  const DROP='<svg width="12" height="12" viewBox="0 0 12 12" fill="var(--rain)" aria-hidden="true"><path d="M6 1C6 1 2 5.5 2 8a4 4 0 0 0 8 0C10 5.5 6 1 6 1z"/></svg>';
+  const ARROW=dir=>`<svg width="13" height="13" viewBox="0 0 18 18" style="transform:rotate(${(dir+180)%360}deg)" aria-label="aus ${dirs[Math.round(dir/45)%8]}"><path d="M9 1.5l5 7h-3.2v8h-3.6v-8H4z" fill="currentColor"/></svg>`;
   $('days').innerHTML=dl.time.map((t,i)=>{
-    const a=(dl.temperature_2m_min[i]-lo)/sp*100,b=(dl.temperature_2m_max[i]-lo)/sp*100,pp=dl.precipitation_probability_max?.[i]??0;
-    const dot=i===0?`<b style="left:${(c.temperature_2m-lo)/sp*100}%"></b>`:'';
-    return `<div class="day"><div>${esc(wday(t,i))}</div><div style="display:flex;flex-direction:column;align-items:center">${icon(dl.weather_code[i],1,26)}${pp>=20?`<span class="pp">${pp} %</span>`:''}</div><div class="lo">${Math.round(dl.temperature_2m_min[i])}°</div><div class="rng"><i style="left:${a}%;width:${Math.max(6,b-a)}%"></i>${dot}</div><div style="text-align:right">${Math.round(dl.temperature_2m_max[i])}°</div></div>`;
+    const pp=dl.precipitation_probability_max?.[i]??0,rs=dl.precipitation_sum?.[i]??0,ws=dl.wind_speed_10m_max?.[i],wd=dl.wind_direction_10m_dominant?.[i]??0;
+    const wcl=ws>=62?' r':ws>=39?' y':'';
+    return `<div class="day"><div>${esc(wday(t,i))}</div>`+
+      `<div style="display:flex;flex-direction:column;align-items:center">${icon(dl.weather_code[i],1,26)}${pp>=20?`<span class="pp">${pp}\u00a0%</span>`:''}</div>`+
+      `<div class="val${rs<.1?' dry':''}" title="Niederschlag">${DROP}${rs<.1?'0':rs.toFixed(1).replace('.',',')}\u00a0mm</div>`+
+      `<div class="val${wcl}" title="Wind (max.)">${ws==null?'–':ARROW(wd)+Math.round(ws)+'\u00a0km/h'}</div>`+
+      `<div class="tt"><span>${Math.round(dl.temperature_2m_max[i])}°</span><span class="lo">${Math.round(dl.temperature_2m_min[i])}°</span></div></div>`;
   }).join('');
 
   // Kacheln
@@ -339,9 +350,14 @@ function SUNSVG(col){return `<svg width="28" height="28" viewBox="0 0 32 32" ari
 let lastD=null;
 const mm=v=>v.toFixed(1).replace('.',',')+'\u00a0mm';
 const H2=t=>hhmm(t).slice(0,2)+'\u00a0Uhr';
-function bars(id,lab,rows){
+// Runde Obergrenze für die Y-Achse: 1, 2, 2,5, 5, 10, 20, 25, 50 …
+function niceMax(v){const e=10**Math.floor(Math.log10(v)),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+const num=v=>String(Math.round(v*100)/100).replace('.',',');
+function bars(id,lab,rows,scale){
   // rows: {t, a: Hauptbalken 0-100, b: Hintergrund 0-100, night, col, tip}
-  $(id).innerHTML=rows.map(r=>`<div class="${r.night?'n':''}" title="${esc(r.tip)}"><i class="bg" style="height:${r.b}%"></i><i class="a" style="height:${r.a}%${r.col?';background:'+r.col:''}"></i></div>`).join('');
+  // scale: {max} – Y-Achse mit Linien bei 0, Hälfte und Maximum, Zahlen rechts (Einheit steht in der Legende)
+  const grid=scale?[0,.5,1].map(f=>`<b class="gl${f?'':' z'}" style="bottom:${f*100}%"><span>${f?num(scale.max*f):'0'}</span></b>`).join(''):'';
+  $(id).innerHTML=grid+rows.map(r=>`<div class="${r.night?'n':''}" title="${esc(r.tip)}"><i class="bg" style="height:${r.b}%"></i><i class="a" style="height:${r.a}%${r.col?';background:'+r.col:''}"></i></div>`).join('');
   $(lab).innerHTML=[0,6,12,18,23].filter(i=>rows[i]).map(i=>`<span>${i===0?'Jetzt':H2(rows[i].t)}</span>`).join('');
 }
 function renderCharts(){
@@ -353,7 +369,7 @@ function renderCharts(){
 
   // Niederschlag
   const P=idx.map(i=>({t:h.time[i],p:h.precipitation[i]??0,pp:h.precipitation_probability?.[i]??0}));
-  const pmax=Math.max(1,...P.map(x=>x.p)),wet=P.filter(x=>x.p>=.1),sum=P.reduce((a,x)=>a+x.p,0);
+  const pmax=niceMax(Math.max(1,...P.map(x=>x.p))),wet=P.filter(x=>x.p>=.1),sum=P.reduce((a,x)=>a+x.p,0);
   const top=P.reduce((a,x)=>x.pp>a.pp?x:a,P[0]||{pp:0});
   let msg;
   if(!wet.length)msg='In den nächsten 24 Stunden bleibt es voraussichtlich trocken.'+(top.pp>=30?` Höchste Regenwahrscheinlichkeit ${top.pp}\u00a0% gegen ${H2(top.t)}${day(top.t)}.`:'');
@@ -361,7 +377,7 @@ function renderCharts(){
     msg=f===P[0]?`Es regnet gerade${wet.length<P.indexOf(l)+1?', mit Unterbrechungen,':''} bis etwa ${H2(l.t)}${day(l.t)}. Insgesamt etwa ${mm(sum)}.`
       :`Etwa ${mm(sum)} in den nächsten 24 Stunden. `+(wet.length===1?`Regen vor allem gegen ${H2(f.t)}${day(f.t)}.`:`Regen zwischen ${H2(f.t)}${day(f.t)} und ${H2(l.t)}${day(l.t)}.`);}
   $('rainTxt').textContent=msg;
-  bars('rainBars','rainLab',P.map(x=>({t:x.t,a:x.p>0?Math.max(4,x.p/pmax*100):0,b:x.pp,tip:`${H2(x.t)}: ${mm(x.p)}, ${x.pp}\u00a0%`})));
+  bars('rainBars','rainLab',P.map(x=>({t:x.t,a:x.p>0?Math.max(4,x.p/pmax*100):0,b:x.pp,tip:`${H2(x.t)}: ${mm(x.p)}, ${x.pp}\u00a0%`})),{max:pmax});
 
   // Sonne
   const S=idx.map(i=>({t:h.time[i],m:(h.sunshine_duration?.[i]??0)/60,cc:h.cloud_cover?.[i]??0,night:!h.is_day[i]}));
@@ -370,17 +386,17 @@ function renderCharts(){
   const fh=v=>v<1?`${Math.round(v*60)}\u00a0Minuten`:`${String(Math.round(v*2)/2).replace('.',',')}\u00a0Stunden`;
   $('sunTxt').textContent=tot<.2?`Kaum oder keine Sonne in den nächsten 24 Stunden. Bewölkung tagsüber im Schnitt ${avgCC}\u00a0%.`
     :`Etwa ${fh(tot)} Sonne in den nächsten 24 Stunden, am sonnigsten gegen ${H2(best.t)}${day(best.t)}. Bewölkung tagsüber im Schnitt ${avgCC}\u00a0%.`;
-  bars('sunBars','sunLab',S.map(x=>({t:x.t,a:x.m>0?Math.max(4,x.m/60*100):0,b:x.cc,night:x.night,tip:`${H2(x.t)}: ${Math.round(x.m)} Min Sonne, ${x.cc}\u00a0% bewölkt${x.night?' (Nacht)':''}`})));
+  bars('sunBars','sunLab',S.map(x=>({t:x.t,a:x.m>0?Math.max(4,x.m/60*100):0,b:x.cc,night:x.night,tip:`${H2(x.t)}: ${Math.round(x.m)} Min Sonne, ${x.cc}\u00a0% bewölkt${x.night?' (Nacht)':''}`})),{max:60});
 
   // Wind
   if(!h.wind_speed_10m){$('windTxt').textContent='Keine Winddaten verfügbar.';return;}
   const W=idx.map(i=>({t:h.time[i],v:h.wind_speed_10m[i]??0,dir:h.wind_direction_10m[i]??0,g:h.wind_gusts_10m?.[i]??0}));
-  const wmax=Math.max(40,...W.map(x=>Math.max(x.v,x.g))),mx=W.reduce((a,x)=>x.v>a.v?x:a,W[0]),gmx=Math.max(...W.map(x=>x.g));
+  const wmax=Math.ceil(Math.max(40,...W.map(x=>Math.max(x.v,x.g)))/20)*20,mx=W.reduce((a,x)=>x.v>a.v?x:a,W[0]),gmx=Math.max(...W.map(x=>x.g));
   const bft=v=>v<6?'Kaum Wind':v<20?'Schwacher Wind':v<39?'Mäßiger bis frischer Wind':v<62?'Starker Wind':'Stürmischer Wind';
   const wc=v=>v>=62?'#ff6961':v>=39?'#ffd60a':'';
   const dn=x=>dirs[Math.round(x/45)%8];
   $('windTxt').textContent=`${bft(mx.v)}, am stärksten gegen ${H2(mx.t)}${day(mx.t)} mit ${Math.round(mx.v)}\u00a0km/h aus ${dn(mx.dir)}`+(gmx?`. Böen bis ${Math.round(gmx)}\u00a0km/h.`:'.');
-  bars('windBars','windLab',W.map(x=>({t:x.t,a:Math.max(4,x.v/wmax*100),b:x.g/wmax*100,col:wc(x.v),tip:`${H2(x.t)}: ${Math.round(x.v)}\u00a0km/h aus ${dn(x.dir)}, Böen ${Math.round(x.g)}\u00a0km/h`})));
+  bars('windBars','windLab',W.map(x=>({t:x.t,a:Math.max(4,x.v/wmax*100),b:x.g/wmax*100,col:wc(x.v),tip:`${H2(x.t)}: ${Math.round(x.v)}\u00a0km/h aus ${dn(x.dir)}, Böen ${Math.round(x.g)}\u00a0km/h`})),{max:wmax});
   // Pfeile + Geschwindigkeit alle 3 Stunden (jeweils mittlere Stunde des 3er-Blocks)
   $('windRow').innerHTML=[1,4,7,10,13,16,19,22].map(i=>{const x=W[i];if(!x)return '<div></div>';const cl=x.v>=62?'r':x.v>=39?'y':'';
     return `<div class="${cl}" title="${esc(H2(x.t))}"><svg width="16" height="16" viewBox="0 0 18 18" style="transform:rotate(${(x.dir+180)%360}deg)" aria-label="aus ${dn(x.dir)}"><path d="M9 1.5l5 7h-3.2v8h-3.6v-8H4z" fill="currentColor"/></svg>${Math.round(x.v)}</div>`;}).join('');
