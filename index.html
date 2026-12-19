@@ -51,8 +51,8 @@
     header h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 3rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
     header p { margin: 10px 0 0; font-size: 1.15rem; color: var(--muted); }
 
-    .tools { display: grid; gap: 16px; padding: 0; margin: 0; list-style: none; }
-    @media (min-width: 720px) { .tools { grid-template-columns: 1fr 1fr; } }
+    .tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0; margin: 0; list-style: none; }
+    @media (min-width: 720px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .tool {
       display: flex;
@@ -121,6 +121,21 @@
         <div class="actions">
           <a class="open" href="wetter/">Öffnen</a>
           <a class="download" href="wetter/index.html" download="wetter.html" aria-label="Wetter herunterladen" title="Herunterladen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v9M8 12.5l4 4 4-4"/></svg>
+          </a>
+        </div>
+      </li>
+      <li class="tool">
+        <div class="icon" aria-hidden="true" style="--tile: linear-gradient(160deg, #ffd60a, #ff9f0a)">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-10z"/><path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h4.5"/></svg>
+        </div>
+        <div class="text">
+          <h2>Notizen</h2>
+          <p>Markdown-Notizen in Ordnern, mit Vorschau, To-dos und ZIP-Export.</p>
+        </div>
+        <div class="actions">
+          <a class="open" href="notizen/">Öffnen</a>
+          <a class="download" href="notizen/index.html" download="notizen.html" aria-label="Notizen herunterladen" title="Herunterladen">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v9M8 12.5l4 4 4-4"/></svg>
           </a>
         </div>
