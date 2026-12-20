@@ -114,6 +114,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .day .val{display:flex;align-items:center;gap:5px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .day .val svg{flex:none;opacity:.75}
 .day .val.dry{color:var(--mute)}
+.day .stk{display:flex;flex-direction:column;gap:3px}
+.day .stk .val{font-size:14px}
 .day .val.y{color:#ffd60a}.day .val.r{color:#ff6961}
 .day .tt{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;font-variant-numeric:tabular-nums}
 .day:first-of-type{border-top:0}
@@ -262,7 +264,7 @@ async function getWx(p,force){
    '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility'+
    '&minutely_15=precipitation&forecast_minutely_15=12'+
    '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,sunshine_duration'+
-   '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset'+
+   '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset'+
    '&models=icon_seamless&timezone=auto&forecast_days=7';
   const r=await fetch(u);if(!r.ok)throw new Error('wx');
   const d=await r.json();cache[p.id]={at:Date.now(),d};return d;
@@ -453,13 +455,17 @@ function renderDetail(d){
   // Tage
   // Pro Tag: Symbol + Regenwahrscheinlichkeit, Regenmenge, max. Wind mit Richtung, Höchst- über Tiefstwert
   const DROP='<svg width="12" height="12" viewBox="0 0 12 12" fill="var(--rain)" aria-hidden="true"><path d="M6 1C6 1 2 5.5 2 8a4 4 0 0 0 8 0C10 5.5 6 1 6 1z"/></svg>';
+  const SUNI='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="var(--sun)" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2.4" fill="var(--sun)"/><path d="M6 .6v1.2M6 10.2v1.2M.6 6h1.2M10.2 6h1.2M2.2 2.2l.85.85M8.95 8.95l.85.85M2.2 9.8l.85-.85M8.95 3.05l.85-.85"/></svg>';
   const ARROW=dir=>`<svg width="13" height="13" viewBox="0 0 18 18" style="transform:rotate(${(dir+180)%360}deg)" aria-label="aus ${dirs[Math.round(dir/45)%8]}"><path d="M9 1.5l5 7h-3.2v8h-3.6v-8H4z" fill="currentColor"/></svg>`;
   $('days').innerHTML=dl.time.map((t,i)=>{
     const pp=dl.precipitation_probability_max?.[i]??0,rs=dl.precipitation_sum?.[i]??0,ws=dl.wind_speed_10m_max?.[i],wd=dl.wind_direction_10m_dominant?.[i]??0;
     const wcl=ws>=62?' r':ws>=39?' y':'';
+    const sh=dl.sunshine_duration?.[i]!=null?dl.sunshine_duration[i]/3600:null; // Sekunden -> Stunden
+    const shTxt=sh==null?'–':sh<.5?'0\u00a0h':String(Math.round(sh*2)/2).replace('.',',')+'\u00a0h';
     return `<div class="day"><div>${esc(wday(t,i))}</div>`+
       `<div style="display:flex;flex-direction:column;align-items:center">${icon(dl.weather_code[i],1,26)}${pp>=20?`<span class="pp">${pp}\u00a0%</span>`:''}</div>`+
-      `<div class="val${rs<.1?' dry':''}" title="Niederschlag">${DROP}${rs<.1?'0':rs.toFixed(1).replace('.',',')}\u00a0mm</div>`+
+      `<div class="stk"><div class="val${rs<.1?' dry':''}" title="Niederschlag">${DROP}${rs<.1?'0':rs.toFixed(1).replace('.',',')}\u00a0mm</div>`+
+      `<div class="val${sh!=null&&sh<.5?' dry':''}" title="Sonnenstunden">${SUNI}${shTxt}</div></div>`+
       `<div class="val${wcl}" title="Wind (max.)">${ws==null?'–':ARROW(wd)+Math.round(ws)+'\u00a0km/h'}</div>`+
       `<div class="tt"><span>${Math.round(dl.temperature_2m_max[i])}°</span><span class="lo">${Math.round(dl.temperature_2m_min[i])}°</span></div></div>`;
   }).join('');
