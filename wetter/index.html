@@ -202,6 +202,15 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .row2::-webkit-scrollbar{display:none}
 .row2 .seg{flex:none}
 .row2 .seg button{padding:0 8px;min-height:30px;font-size:12px}
+/* Ladezustand je Radarbild: hell = geladen, pulsierend = lädt noch, rot = nicht verfügbar */
+#sheet>#ticks{display:flex;gap:2px;height:3px;margin-bottom:4px;padding:0 22px}
+#ticks span{flex:1;border-radius:2px;background:rgba(255,255,255,.18)}
+#ticks span.ok{background:rgba(255,255,255,.75)}
+#ticks span.ld{animation:tk 1s ease-in-out infinite alternate}
+#ticks span.err{background:var(--red)}
+#ticks span.cur{transform:scaleY(2.2)}
+@keyframes tk{to{background:rgba(255,255,255,.45)}}
+#stamp .ld{color:var(--rain)}
 #rnote{font-size:11px;color:var(--mute);margin-top:4px;min-height:14px}
 #legend{top:calc(env(safe-area-inset-top) + 60px);left:calc(env(safe-area-inset-left) + 10px);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--mute);width:132px}
 #legend i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#b4f0ff,#4fc3ff,#2a7fff,#18c24a,#f5e400,#ff9a00,#ff2a2a,#c400c4);margin:5px 0 3px}
@@ -222,6 +231,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
       <button id="rnow">Jetzt</button>
     </div>
     <input id="slider" type="range" min="0" max="0" value="0" aria-label="Zeitpunkt">
+    <div id="ticks" aria-hidden="true"></div>
     <div class="row2">
       <div class="seg" id="rangeSeg"><button data-v="2">2 Std</button><button data-v="4">4 Std</button><button data-v="8">8 Std</button></div>
       <div class="seg" id="srcSeg"><button data-v="dwd">DWD</button><button data-v="rv">RainViewer</button></div>
@@ -642,7 +652,7 @@ $('tabbar').addEventListener('click',e=>{
 });
 
 // ---------- Radar (Vollbild) ----------
-let rmap=null,rpin=null,base=null,frames=[],layers=[],idx=0,timer=null,nowIdx=0,warn=null;
+let rmap=null,rpin=null,base=null,frames=[],layers=[],idx=0,timer=null,nowIdx=0,warn=null,lstate=[],baseNote='';
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const BASES={
   sat:()=>[L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri, Maxar'}),L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,pane:'labels'})],
@@ -744,26 +754,48 @@ function makeLayer(f){
     ?L.tileLayer.wms(DWD,{layers:RADAR_LAYER,format:'image/png',transparent:true,version:'1.3.0',time:f.t.toISOString().replace(/\.\d+Z$/,'.000Z'),tileSize:512,opacity:0,attribution:'Radar © DWD',zIndex:300})
     :L.tileLayer(f.url,{opacity:0,maxNativeZoom:7,maxZoom:18,attribution:'Radar © RainViewer',zIndex:300});
 }
+// Jedes Radarbild lädt seine Kacheln einzeln nach. Der Zustand wird verfolgt und angezeigt,
+// damit ein noch leeres Bild nicht wie „kein Regen“ aussieht.
+function trackLayer(l,k,my){
+  let errs=0;lstate[k]='ld';
+  l.on('loading',()=>{if(my!==loadId)return;errs=0;lstate[k]='ld';showLoad();});
+  l.on('tileerror',()=>{errs++;});
+  l.on('load',()=>{if(my!==loadId)return;lstate[k]=errs?'err':'ok';showLoad();});
+}
+function showLoad(){
+  const n=frames.length,ok=lstate.filter(x=>x==='ok').length,err=lstate.filter(x=>x==='err').length,ld=n-ok-err;
+  $('ticks').innerHTML=lstate.map((x,k)=>`<span class="${x}${k===idx?' cur':''}"></span>`).join('');
+  $('rnote').textContent=ld>0?`Radarbilder laden … ${ok+err} von ${n}`:err?`${baseNote} ${err} Bild${err>1?'er':''} nicht verfügbar.`:baseNote;
+  if(frames.length)stampSub();
+}
+function stampSub(){
+  const f=frames[idx],st=lstate[idx];
+  $('stamp').querySelector('span').innerHTML=esc(rel(f.t))+(st==='ld'?' · <span class="ld">Bild lädt …</span>':st==='err'?' · Bild nicht verfügbar':'');
+}
 function frame(i){
   if(!frames.length)return;
   idx=(i+frames.length)%frames.length;
   layers.forEach((l,k)=>l.setOpacity(k===idx?.78:0));
   const f=frames[idx],fc=+f.t>Date.now();
   $('stamp').querySelector('b').textContent=fmtT(f.t)+' Uhr';
-  $('stamp').querySelector('span').textContent=rel(f.t);
+  stampSub();
   $('stamp').classList.toggle('fc',fc);
+  $('ticks').querySelectorAll('span').forEach((e,k)=>e.classList.toggle('cur',k===idx));
   $('slider').value=idx;
 }
 const PLAY='<svg width="16" height="18" viewBox="0 0 16 18"><path d="M2 1.5v15L15 9z" fill="#000"/></svg>',PAUSE='<svg width="14" height="16" viewBox="0 0 14 16"><rect x="1" width="4" height="16" rx="1" fill="#000"/><rect x="9" width="4" height="16" rx="1" fill="#000"/></svg>';
 function play(on){
   clearTimeout(timer);timer=null;$('play').innerHTML=on?PAUSE:PLAY;$('play').dataset.on=on?1:'';
   if(!on)return;
-  const tick=()=>{if(!$('play').dataset.on)return;const end=idx===frames.length-1;frame(end?0:idx+1);timer=setTimeout(tick,idx===frames.length-1?1400:450)};
+  let wait=0;
+  const tick=()=>{if(!$('play').dataset.on)return;const end=idx===frames.length-1,nx=end?0:idx+1;
+    if(lstate[nx]==='ld'&&wait<15){wait++;timer=setTimeout(tick,200);return;} // bis 3 s auf das nächste Bild warten
+    wait=0;frame(nx);timer=setTimeout(tick,idx===frames.length-1?1400:450)};
   timer=setTimeout(tick,450);
 }
 let loadId=0;
 async function loadRadar(){
-  const my=++loadId;play(false);layers.forEach(l=>rmap.removeLayer(l));layers=[];frames=[];
+  const my=++loadId;play(false);layers.forEach(l=>rmap.removeLayer(l));layers=[];frames=[];lstate=[];$('ticks').innerHTML='';
   $('stamp').querySelector('b').textContent='–';$('stamp').querySelector('span').textContent='Radar lädt …';$('rnote').textContent='';
   const hours=+prefs.range,step=hours<=2?5:hours<=4?10:20;let note='';
   try{
@@ -772,12 +804,16 @@ async function loadRadar(){
   }catch(e){frames=[];}
   if(my!==loadId)return;
   if(!frames.length){$('stamp').querySelector('span').textContent='Radar nicht verfügbar – andere Quelle wählen';return;}
-  layers=frames.map(f=>makeLayer(f).addTo(rmap));
+  lstate=frames.map(()=>'ld');
+  layers=frames.map((f,k)=>{const l=makeLayer(f);trackLayer(l,k,my);return l.addTo(rmap);});
   $('slider').max=frames.length-1;
   nowIdx=frames.reduce((b,f,i)=>+f.t<=Date.now()?i:b,0);
   const nf=frames.length-1-nowIdx;
-  $('rnote').textContent=note||`${frames.length} Bilder im ${step}-Minuten-Takt${nf>0?`, davon ${nf} Prognose`:''}.`;
-  frame(nowIdx);setTimeout(()=>{if(my===loadId){frame(0);play(true)}},1200);
+  baseNote=note||`${frames.length} Bilder im ${step}-Minuten-Takt${nf>0?`, davon ${nf} Prognose`:''}.`;
+  frame(nowIdx);showLoad();
+  // Animation erst starten, wenn alle Bilder da sind (spätestens nach 10 s)
+  const t0=Date.now(),go=()=>{if(my!==loadId||$('play').dataset.on)return;if(lstate.includes('ld')&&Date.now()-t0<10000){setTimeout(go,300);return;}frame(0);play(true);};
+  setTimeout(go,600);
 }
 $('slider').addEventListener('input',e=>{play(false);frame(+e.target.value)});
 $('play').addEventListener('click',()=>play(!$('play').dataset.on));
