@@ -672,6 +672,7 @@ function openRadar(fromHistory){
     setTimeout(()=>centerRadar(p),60);
     rmap.createPane('labels');rmap.getPane('labels').style.zIndex=450;rmap.getPane('labels').style.pointerEvents='none';
     rmap.attributionControl.setPrefix('');
+    rmap.on('moveend zoomend',()=>setTimeout(dwdRelayout,50));
     setBase(prefs.base);
     rpin=L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2.5,fillColor:'#0a84ff',fillOpacity:1,pane:'labels'}).addTo(rmap);
     segSet('rangeSeg',prefs.range);segSet('srcSeg',prefs.src);
@@ -742,7 +743,7 @@ async function dwdFrames(hours,step){
 }
 async function rvFrames(){
   const r=await fetch('https://api.rainviewer.com/public/weather-maps.json',{cache:'no-store'});const j=await r.json();
-  return [...(j.radar?.past||[]),...(j.radar?.nowcast||[])].map(f=>({t:new Date(f.time*1000),url:j.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png'}));
+  return [...(j.radar?.past||[]),...(j.radar?.nowcast||[])].map(f=>({t:new Date(f.time*1000),url:j.host+f.path+'/512/{z}/{x}/{y}/2/1_1.png'}));
 }
 const fmtT=d=>d.toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'});
 function rel(d){
@@ -751,10 +752,48 @@ function rel(d){
   const a=Math.abs(m),s=a>=60?`${Math.floor(a/60)} Std${a%60?' '+a%60+' Min':''}`:`${a} Min`;
   return m<0?'vor '+s:'Prognose in '+s;
 }
-function makeLayer(f){
-  return prefs.src==='dwd'
-    ?L.tileLayer.wms(DWD,{layers:RADAR_LAYER,format:'image/png',transparent:true,version:'1.3.0',time:f.t.toISOString().replace(/\.\d+Z$/,'.000Z'),tileSize:512,opacity:0,attribution:'Radar © DWD',zIndex:300})
-    :L.tileLayer(f.url,{opacity:0,maxNativeZoom:7,maxZoom:18,attribution:'Radar © RainViewer',zIndex:300});
+// DWD: pro Zeitpunkt EIN WMS-Bild für den (etwas größeren) Kartenausschnitt statt ~6 Kacheln je Bild.
+// Halbe Auflösung reicht (Radarraster ist ca. 1 km grob) und spart viel Rechenzeit beim DWD-Server.
+let dwdBox=null;
+function dwdView(){
+  const b=rmap.getBounds().pad(.35),sz=rmap.getSize();
+  const sw=L.CRS.EPSG3857.project(b.getSouthWest()),ne=L.CRS.EPSG3857.project(b.getNorthEast());
+  const w=Math.min(1200,Math.round(sz.x*1.7*.5)),h=Math.min(1600,Math.round(sz.y*1.7*.5));
+  dwdBox={bounds:b,z:rmap.getZoom(),bbox:[sw.x,sw.y,ne.x,ne.y].map(v=>v.toFixed(0)).join(','),w,h};
+}
+const dwdUrl=f=>`${DWD}?service=WMS&version=1.3.0&request=GetMap&layers=${RADAR_LAYER}&styles=&format=image/png&transparent=true&crs=EPSG:3857&bbox=${dwdBox.bbox}&width=${dwdBox.w}&height=${dwdBox.h}&time=${f.t.toISOString().replace(/\.\d+Z$/,'.000Z')}`;
+// RainViewer (seit 2026: max. Zoom 7, nur Verlauf, 100 Abrufe pro Minute): 512er-Kacheln halbieren die Zahl der Abrufe
+const makeRV=f=>L.tileLayer(f.url,{tileSize:512,zoomOffset:-1,maxNativeZoom:8,maxZoom:18,opacity:0,attribution:'Radar © RainViewer',zIndex:300});
+// Bilder nacheinander laden (höchstens 3 gleichzeitig): zuerst „jetzt“, dann rückwärts, dann Prognose
+function loadFrames(my){
+  const n=frames.length,order=[nowIdx];
+  for(let k=nowIdx-1;k>=0;k--)order.push(k);
+  for(let k=nowIdx+1;k<n;k++)order.push(k);
+  let next=0,active=0;const conc=prefs.src==='dwd'?3:2;
+  const pump=()=>{if(my!==loadId)return;while(active<conc&&next<order.length){active++;startFrame(order[next++],my,()=>{active--;pump();});}};
+  pump();
+}
+function startFrame(k,my,done){
+  let finished=false;
+  const fin=st=>{if(finished)return;finished=true;if(my===loadId){lstate[k]=st;showLoad();}done();};
+  let l;
+  if(prefs.src==='dwd'){
+    l=L.imageOverlay(dwdUrl(frames[k]),dwdBox.bounds,{opacity:k===idx?.78:0,zIndex:300,attribution:'Radar © DWD'});
+    l.once('load',()=>fin('ok'));l.once('error',()=>fin('err'));
+  }else{
+    l=makeRV(frames[k]);l.setOpacity(k===idx?.78:0);let errs=0;
+    l.on('tileerror',()=>errs++);l.once('load',()=>fin(errs?'err':'ok'));
+    trackLayer(l,k,my); // spätere Nachlader beim Verschieben
+  }
+  setTimeout(()=>fin('err'),25000);
+  layers[k]=l.addTo(rmap);
+}
+// DWD-Bilder neu holen, wenn der Ausschnitt den geladenen Bereich verlässt oder sich der Zoom ändert
+function dwdRelayout(){
+  if(prefs.src!=='dwd'||!frames.length||!dwdBox)return;
+  if(dwdBox.z===rmap.getZoom()&&dwdBox.bounds.contains(rmap.getBounds()))return;
+  const my=++loadId;layers.forEach(l=>l&&rmap.removeLayer(l));layers=[];lstate=frames.map(()=>'ld');
+  dwdView();showLoad();loadFrames(my);
 }
 // Jedes Radarbild lädt seine Kacheln einzeln nach. Der Zustand wird verfolgt und angezeigt,
 // damit ein noch leeres Bild nicht wie „kein Regen“ aussieht.
@@ -797,7 +836,7 @@ function play(on){
 }
 let loadId=0;
 async function loadRadar(){
-  const my=++loadId;play(false);layers.forEach(l=>rmap.removeLayer(l));layers=[];frames=[];lstate=[];$('ticks').innerHTML='';
+  const my=++loadId;play(false);layers.forEach(l=>l&&rmap.removeLayer(l));layers=[];frames=[];lstate=[];$('ticks').innerHTML='';
   $('stamp').querySelector('b').textContent='–';$('stamp').querySelector('span').textContent='Radar lädt …';$('rnote').textContent='';
   const hours=+prefs.range,step=hours<=2?5:hours<=4?10:20;let note='';
   try{
@@ -807,11 +846,11 @@ async function loadRadar(){
   if(my!==loadId)return;
   if(!frames.length){$('stamp').querySelector('span').textContent='Radar nicht verfügbar – andere Quelle wählen';return;}
   lstate=frames.map(()=>'ld');
-  layers=frames.map((f,k)=>{const l=makeLayer(f);trackLayer(l,k,my);return l.addTo(rmap);});
   $('slider').max=frames.length-1;
-  nowIdx=frames.reduce((b,f,i)=>+f.t<=Date.now()?i:b,0);
+  nowIdx=frames.reduce((b,f,i)=>+f.t<=Date.now()?i:b,0);idx=nowIdx;
+  layers=[];if(prefs.src==='dwd')dwdView();loadFrames(my);
   const nf=frames.length-1-nowIdx;
-  baseNote=note||`${frames.length} Bilder im ${step}-Minuten-Takt${nf>0?`, davon ${nf} Prognose`:''}.`;
+  baseNote=note||`${frames.length} Bilder im ${prefs.src==='dwd'?step:10}-Minuten-Takt${nf>0?`, davon ${nf} Prognose`:''}.`;
   frame(nowIdx);showLoad();
   // Animation erst starten, wenn alle Bilder da sind (spätestens nach 10 s)
   const t0=Date.now(),go=()=>{if(my!==loadId||$('play').dataset.on)return;if(lstate.includes('ld')&&Date.now()-t0<10000){setTimeout(go,300);return;}frame(0);play(true);};
