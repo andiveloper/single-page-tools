@@ -128,6 +128,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .seg.hours button{flex:1}
 .bars.dense{gap:1px}
 .bars.dense i{border-radius:1.5px}
+.day .dn{display:flex;flex-direction:column;line-height:1.15}
+.day .dn small{font-size:12px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
 .day .stk{display:flex;flex-direction:column;gap:3px}
 .day .stk .val{font-size:14px}
 .day .val.y{color:#ffd60a}.day .val.r{color:#ff6961}
@@ -491,7 +493,7 @@ function renderDetail(d){
     const wcl=ws>=62?' r':ws>=39?' y':'';
     const sh=dl.sunshine_duration?.[i]!=null?dl.sunshine_duration[i]/3600:null; // Sekunden -> Stunden
     const shTxt=sh==null?'–':sh<.5?'0\u00a0h':String(Math.round(sh*2)/2).replace('.',',')+'\u00a0h';
-    return `<div class="day"><div>${esc(wday(t,i))}</div>`+
+    return `<div class="day"><div class="dn">${esc(wday(t,i))}<small>${+t.slice(8,10)}.${+t.slice(5,7)}.</small></div>`+
       `<div style="display:flex;flex-direction:column;align-items:center">${icon(dl.weather_code[i],1,26)}${pp>=20?`<span class="pp">${pp}\u00a0%</span>`:''}</div>`+
       `<div class="stk"><div class="val${rs<.1?' dry':''}" title="Niederschlag">${DROP}${rs<.1?'0':rs.toFixed(1).replace('.',',')}\u00a0mm</div>`+
       `<div class="val${sh!=null&&sh<.5?' dry':''}" title="Sonnenstunden">${SUNI}${shTxt}</div></div>`+
