@@ -38,17 +38,17 @@ h1{flex:1;min-width:0;margin:0 0 0 4px;font-size:34px;font-weight:700;letter-spa
 @keyframes spin{to{transform:rotate(360deg)}}
 #stand{margin:4px 4px 0;font-size:15px;color:var(--muted)}
 h2{margin:28px 4px 10px;font-size:20px;font-weight:600;letter-spacing:-.2px}
-h2 small{font-size:15px;font-weight:400;color:var(--muted);margin-left:6px;letter-spacing:0}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@media (min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.cam{display:block;width:100%;text-align:left;background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.cam{display:block;width:100%;text-align:left;background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s}
 .cam:active{transform:scale(.98)}
-.pic{display:block;position:relative;aspect-ratio:16/9;background:var(--fill)}
+.pic{display:block;position:relative;aspect-ratio:3/2;background:var(--fill)}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .msg{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font-size:15px;color:var(--muted)}
-.cap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 14px}
-.cap b{font-weight:600}
-.cap span{font-size:14px;color:var(--muted);white-space:nowrap}
+.cap{display:block;padding:8px 12px 11px}
+.cap b,.cap span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap b{font-size:16px;font-weight:600;line-height:1.35}
+.cap span{font-size:14px;color:var(--muted);line-height:1.35}
 footer{margin:32px 4px 0;font-size:13px;color:var(--muted);text-align:center}
 
 /* ---------- Vollbild ---------- */
@@ -77,9 +77,9 @@ footer{margin:32px 4px 0;font-size:13px;color:var(--muted);text-align:center}
     <h1>Schwarzwald-Webcams</h1>
     <button id="reload" aria-label="Bilder neu laden" title="Neu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 3.5v5h-5"/></svg></button>
   </header>
-  <p id="stand">Bilder werden geladen …</p>
+  <p id="stand">Nordschwarzwald, jede Minute neu geladen</p>
   <div id="cams"></div>
-  <footer>Bilder: skilift-ruhestein.de, grindehuette.de und mummelsee.de (über snow-online.de und tourispo.de). Wie oft sie erneuert werden, hängt von der Kamera ab.</footer>
+  <footer>Die Quelle steht beim jeweiligen Bild. Wie oft es erneuert wird, hängt von der Kamera ab.</footer>
 </main>
 
 <div id="view" role="dialog" aria-modal="true" aria-labelledby="vName" hidden>
@@ -97,32 +97,52 @@ footer{margin:32px 4px 0;font-size:13px;color:var(--muted);text-align:center}
 
 <script>
 'use strict';
-const PLACES=[
-  {name:'Mummelsee',alt:'1.036',cams:[
-    {id:'mummelsee-panorama',name:'Panorama',url:'https://cams.snow-online.de/images/ecu/content/c_webcam/mummelsee-panorama_n4797353-76108-0_raw.jpg',src:'mummelsee.de',link:'https://www.mummelsee.de/de_DE/informationen/webcam-2/'},
-    {id:'mummelsee-ufer',name:'Ufer',url:'https://cams.tourispo.com/images/ecu/content/c_webcam/ufer-mummelsee_n675889-71335-0_l.jpg',src:'mummelsee.de',link:'https://www.mummelsee.de/de_DE/informationen/webcam-2/'}]},
-  {name:'Ruhestein',alt:'924',cams:[
-    {id:'ruhestein',name:'Skilift',url:'https://www.skilift-ruhestein.de/pics/pics/webcam.jpg',src:'skilift-ruhestein.de',link:'https://www.skilift-ruhestein.de/webcam/'}]},
-  {name:'Hornisgrinde',alt:'1.155',cams:[
-    {id:'grindehuette-turm',name:'Grindehütte, Turm',url:'https://www.grindehuette.de/webcam-bild/turm-1440.webp',src:'grindehuette.de',link:'https://www.grindehuette.de/webcams'},
-    {id:'grindehuette-rheinebene',name:'Grindehütte, Rheinebene',url:'https://www.grindehuette.de/webcam-bild/rheinebene-1440.webp',src:'grindehuette.de',link:'https://www.grindehuette.de/webcams'}]}
+const SNOW='https://cams.snow-online.de/images/ecu/content/c_webcam/',SNOW_PAGE='https://www.snow-online.com/cross-country/schwarzwaldhochstrasse/webcam/';
+const SEIB='https://www.seibelseckle.de/',GRINDE='https://www.grindehuette.de/webcam-bild/';
+// [Adresse, Ort, Blick, Bild, Quelle, Seite der Quelle]
+const REGIONS=[
+  ['Rund um die Hornisgrinde',[
+    ['mummelsee-panorama','Mummelsee','Panorama',SNOW+'mummelsee-panorama_n4797353-76108-0_raw.jpg','mummelsee.de','https://www.mummelsee.de/de_DE/informationen/webcam-2/'],
+    ['mummelsee-ufer','Mummelsee','Ufer','https://cams.tourispo.com/images/ecu/content/c_webcam/ufer-mummelsee_n675889-71335-0_l.jpg','mummelsee.de','https://www.mummelsee.de/de_DE/informationen/webcam-2/'],
+    ['grindehuette-turm','Grindehütte','Hornisgrinde-Turm',GRINDE+'turm-1440.webp','grindehuette.de','https://www.grindehuette.de/webcams'],
+    ['grindehuette-rheinebene','Grindehütte','Rheinebene',GRINDE+'rheinebene-1440.webp','grindehuette.de','https://www.grindehuette.de/webcams'],
+    ['seibelseckle-piste','Seibelseckle','Piste',SEIB+'seibelseckle-webcam.jpg','seibelseckle.de',SEIB+'webcam-wetter.php'],
+    ['seibelseckle-lift','Seibelseckle','Skilift',SEIB+'seibelseckle-webcam-lift.jpg','seibelseckle.de',SEIB+'webcam-wetter.php'],
+    ['seibelseckle-bergstation','Seibelseckle','Bergstation',SEIB+'seibelseckle-webcam-bergstation.jpg','seibelseckle.de',SEIB+'webcam-wetter.php'],
+    ['seibelseckle-huette','Seibelseckle','Hütte',SEIB+'seibelseckle-webcam-huette.jpg','seibelseckle.de',SEIB+'webcam-wetter.php'],
+    ['ruhestein','Ruhestein','Skilift','https://www.skilift-ruhestein.de/pics/pics/webcam.jpg','skilift-ruhestein.de','https://www.skilift-ruhestein.de/webcam/'],
+    ['unterstmatt','Unterstmatt','Zur großen Tanne','https://www.zurgrossentanne.de/cam2/livebild.jpg','zurgrossentanne.de','https://www.zurgrossentanne.de/']]],
+  ['Schwarzwaldhochstraße',[
+    ['mehliskopf-hang','Mehliskopf','Skihang','https://mehliskopf.de/fileadmin/webcam-images/webcam_hang.jpg','mehliskopf.de','https://mehliskopf.de/'],
+    ['mehliskopf-bobbahn','Mehliskopf','Bobbahn','https://mehliskopf.de/fileadmin/webcam-images/webcam_bob.jpg','mehliskopf.de','https://mehliskopf.de/'],
+    ['herrenwies','Herrenwies','Gästehaus Braun','https://www.gaestehaus-braun.com/webcam2/webcam/herrenwies.jpg','gaestehaus-braun.com','https://www.gaestehaus-braun.com/'],
+    ['schliffkopf','Schliffkopf','Hotel Schliffkopf','https://hotel-schliffkopf.viomassl.com/static/webcam/schliffkopf320.jpg','viomassl.com','https://viomassl.com/'],
+    ['kniebis-loipe','Kniebis','Loipe',SNOW+'kniebis-cross-country-ski-trail_n181959-70488-0_raw.jpg','snow-online.com',SNOW_PAGE+'kniebis-cross-country-ski-trail.htm'],
+    ['kniebis-skihuette','Kniebis','Skihütte',SNOW+'ski-hut-kniebis_n181958-70487-0_raw.jpg','snow-online.com',SNOW_PAGE+'ski-hut-kniebis.htm']]],
+  ['Täler und Umgebung',[
+    ['obertal','Obertal','Skihütte','https://webcam.itteleservice.de/webcams/baiersbronn-webcam/Skihuette_Obertal/webcambbtouri.jpg','itteleservice.de','https://itteleservice.de/'],
+    ['buchkopfturm','Buchkopfturm','Blick nach Westen',SNOW+'buchkopfturm--black-forest--view-to-the-west_n164473-50827-0_raw.jpg','snow-online.com',SNOW_PAGE+'buchkopfturm--black-forest--view-to-the-west.htm'],
+    ['freudenstadt-marktplatz','Freudenstadt','Marktplatz',SNOW+'market-place-in-freudenstadt_n150500-40559-0_raw.jpg','snow-online.com',SNOW_PAGE+'market-place-in-freudenstadt.htm'],
+    ['freudenstadt-skilift','Freudenstadt','Skilift',SNOW+'ski-lift-freudenstadt_n150496-40556-0_raw.jpg','snow-online.com',SNOW_PAGE+'ski-lift-freudenstadt.htm'],
+    ['achern','Achern','Rathausplatz','https://achern.de/tools/webcam/webcam/achern-rathaus1.jpg','achern.de','https://achern.de/'],
+    ['gaggenau','Gaggenau','Innenstadt','https://www.gaggenau.de/webcam/image00002.jpg','gaggenau.de','https://www.gaggenau.de/']]]
 ];
-const CAMS=PLACES.flatMap(p=>p.cams.map(c=>Object.assign(c,{place:p.name,shown:'',time:null,failed:false})));
+const CAMS=[];
 const $=id=>document.getElementById(id);
 const clock=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-const status=c=>!c.time?(c.failed?'nicht erreichbar':'lädt …'):(c.failed?'zuletzt ':'geladen ')+clock(c.time);
-const message=c=>c.shown?'':c.failed?'Bild gerade nicht erreichbar':'Bild wird geladen …';
+const status=c=>!c.time?(c.failed?'nicht erreichbar':'lädt …'):(c.failed?'zuletzt geladen ':'geladen ')+clock(c.time);
+const message=c=>c.shown?'':c.failed?'Nicht erreichbar':'Lädt …';
 
 // ---------- Übersicht ----------
-for(const p of PLACES){
-  const h=document.createElement('h2');
-  h.innerHTML=`${p.name}<small>${p.alt}&nbsp;m</small>`;
-  const g=document.createElement('div');g.className='grid';
-  for(const c of p.cams){
-    const b=document.createElement('button');b.className='cam';
-    b.innerHTML=`<span class="pic"><img alt="" referrerpolicy="no-referrer" hidden><span class="msg"></span></span><span class="cap"><b>${c.name}</b><span></span></span>`;
-    b.addEventListener('click',()=>{const st={v:'cam',id:c.id};history.pushState(st,'',urlFor(st));render();});
-    c.el=b;g.append(b);
+for(const [title,list] of REGIONS){
+  const h=document.createElement('h2'),g=document.createElement('div');
+  h.textContent=title;g.className='grid';
+  for(const [id,place,name,url,src,link] of list){
+    const c={id,place,name,url,src,link,shown:'',time:null,tried:0,loading:null,failed:false,near:false},b=document.createElement('button');
+    b.className='cam';
+    b.innerHTML=`<span class="pic"><img alt="" referrerpolicy="no-referrer" hidden><span class="msg"></span></span><span class="cap"><b>${place}</b><span>${name}</span></span>`;
+    b.addEventListener('click',()=>{const st={v:'cam',id};history.pushState(st,'',urlFor(st));render();});
+    c.el=b;g.append(b);CAMS.push(c);
   }
   $('cams').append(h,g);
 }
@@ -131,18 +151,19 @@ function paint(c){
   img.hidden=!c.shown;
   if(c.shown&&img.src!==c.shown)img.src=c.shown;
   c.el.querySelector('.msg').textContent=message(c);
-  c.el.querySelector('.cap span').textContent=status(c);
   if(cur===c)paintView();
 }
 
 // ---------- Bilder laden: erst im Hintergrund, dann austauschen, damit nichts flackert ----------
 function load(c){
-  return new Promise(done=>{
+  if(c.loading)return c.loading;
+  c.tried=Date.now();
+  return c.loading=new Promise(done=>{
     const url=c.url+'?t='+Date.now(),im=new Image();
     let over=false;
     const end=ok=>{
       if(over)return;over=true;clearTimeout(limit);
-      c.failed=!ok;
+      c.failed=!ok;c.loading=null;
       if(ok){c.shown=url;c.time=new Date();}
       paint(c);done(ok);
     };
@@ -152,21 +173,29 @@ function load(c){
     im.src=url;
   });
 }
-let busy=false,last=0;
-async function refresh(){
-  if(busy)return;
-  busy=true;last=Date.now();$('reload').classList.add('busy');
-  const ok=(await Promise.all(CAMS.map(load))).filter(Boolean).length;
-  busy=false;$('reload').classList.remove('busy');
-  $('stand').textContent=ok===CAMS.length?`Geladen um ${clock(new Date())} Uhr`
-    :ok?`${ok} von ${CAMS.length} Bildern geladen um ${clock(new Date())} Uhr`
-    :'Keine Bilder erreichbar. Besteht eine Internetverbindung?';
+
+// Nur laden, was gerade zu sehen ist (oder gleich kommt). Das spart unterwegs Datenvolumen.
+const wanted=()=>cur?[cur]:CAMS.filter(c=>c.near);
+function refreshOld(){
+  if(document.hidden)return;
+  for(const c of wanted())if(Date.now()-c.tried>=60000)load(c);
 }
-const refreshIfOld=()=>{if(!document.hidden&&Date.now()-last>=60000)refresh();};
-$('reload').addEventListener('click',refresh);
-setInterval(refreshIfOld,5000);
-document.addEventListener('visibilitychange',refreshIfOld);
-addEventListener('online',refresh);
+async function reload(){
+  for(const c of CAMS)c.tried=0;
+  $('reload').classList.add('busy');
+  const ok=await Promise.all(wanted().map(load));
+  $('reload').classList.remove('busy');
+  $('stand').textContent=ok.length&&!ok.some(Boolean)?'Keine Bilder erreichbar. Besteht eine Internetverbindung?':STAND;
+}
+const STAND=$('stand').textContent;
+const watcher=new IntersectionObserver(es=>{
+  for(const e of es)CAMS.find(c=>c.el===e.target).near=e.isIntersecting;
+  refreshOld();
+},{rootMargin:'200px 0px'});
+$('reload').addEventListener('click',reload);
+setInterval(refreshOld,5000);
+document.addEventListener('visibilitychange',refreshOld);
+addEventListener('online',reload);
 
 // ---------- Vollbild ----------
 let cur=null;
@@ -211,7 +240,7 @@ function render(){
   cur=c||null;
   $('view').hidden=!cur;$('list').inert=!!cur;document.body.classList.toggle('full',!!cur);
   document.title=cur?`${cur.place}, ${cur.name}`:'Schwarzwald-Webcams';
-  if(cur){if(cur!==before)setZoom(false);paintView();if(!before)$('back').focus({preventScroll:true});}
+  if(cur){if(cur!==before)setZoom(false);paintView();refreshOld();if(!before)$('back').focus({preventScroll:true});}
   else if(before)before.el.focus({preventScroll:true});
 }
 addEventListener('popstate',()=>{
@@ -226,9 +255,8 @@ if(!history.state){
   history.replaceState({v:'list'},'',urlFor({v:'list'}));
   if(c){const st={v:'cam',id:c.id};history.pushState(st,'',urlFor(st));}
 }
-CAMS.forEach(paint);
+CAMS.forEach(c=>{paint(c);watcher.observe(c.el);});
 render();
-refresh();
 </script>
 </body>
 </html>
