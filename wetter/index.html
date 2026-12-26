@@ -233,6 +233,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 #ticks span.cur{transform:scaleY(2.2)}
 @keyframes tk{to{background:rgba(var(--fg-rgb),.45)}}
 #stamp .ld{color:var(--rain)}
+#rnote .lnk{color:var(--rain);font-weight:600;font-size:11px;padding:0;text-decoration:underline}
 #rnote{font-size:11px;color:var(--mute);margin-top:4px;min-height:14px}
 #legend{top:calc(env(safe-area-inset-top) + 60px);left:calc(env(safe-area-inset-left) + 10px);border-radius:12px;padding:8px 10px;font-size:11px;color:var(--mute);width:132px}
 #legend i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#b4f0ff,#4fc3ff,#2a7fff,#18c24a,#f5e400,#ff9a00,#ff2a2a,#c400c4);margin:5px 0 3px}
@@ -758,6 +759,7 @@ addEventListener('popstate',e=>{
 });
 $('baseSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBase(b.dataset.v)});
 $('rangeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.range=b.dataset.v;savePrefs();segSet('rangeSeg',prefs.range);loadRadar()});
+document.addEventListener('click',e=>{if(e.target.id!=='toRV')return;prefs.src='rv';savePrefs();segSet('srcSeg','rv');loadRadar();});
 $('srcSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.src=b.dataset.v;savePrefs();segSet('srcSeg',prefs.src);loadRadar()});
 function toggleWarn(on){
   if(warn){rmap.removeLayer(warn);warn=null;}
@@ -833,14 +835,17 @@ function startFrame(k,my,done){
   const fin=st=>{if(finished)return;finished=true;if(my===loadId){lstate[k]=st;showLoad();}done();};
   let l;
   if(prefs.src==='dwd'){
+    // Der DWD-Server ist zeitweise überlastet (503 „Dienst nicht verfügbar“): einmal nach 4 s erneut versuchen
     l=L.imageOverlay(dwdUrl(frames[k]),dwdBox.bounds,{opacity:k===idx?.78:0,zIndex:300,attribution:'Radar © DWD'});
-    l.once('load',()=>fin('ok'));l.once('error',()=>fin('err'));
+    let tries=0;
+    l.on('load',()=>fin('ok'));
+    l.on('error',()=>{if(tries++<1&&my===loadId)setTimeout(()=>{if(!finished&&my===loadId)l.setUrl(dwdUrl(frames[k])+'&_r='+Date.now());},4000);else fin('err');});
   }else{
     l=makeRV(frames[k]);l.setOpacity(k===idx?.78:0);let errs=0;
     l.on('tileerror',()=>errs++);l.once('load',()=>fin(errs?'err':'ok'));
     trackLayer(l,k,my); // spätere Nachlader beim Verschieben
   }
-  setTimeout(()=>fin('err'),25000);
+  setTimeout(()=>fin('err'),45000);
   layers[k]=l.addTo(rmap);
 }
 // DWD-Bilder neu holen, wenn der Ausschnitt den geladenen Bereich verlässt oder sich der Zoom ändert
@@ -848,7 +853,7 @@ function dwdRelayout(){
   if(prefs.src!=='dwd'||!frames.length||!dwdBox)return;
   if(dwdBox.z===rmap.getZoom()&&dwdBox.bounds.contains(rmap.getBounds()))return;
   const my=++loadId;layers.forEach(l=>l&&rmap.removeLayer(l));layers=[];lstate=frames.map(()=>'ld');
-  dwdView();showLoad();loadFrames(my);
+  radarT0=Date.now();dwdView();showLoad();loadFrames(my);
 }
 // Jedes Radarbild lädt seine Kacheln einzeln nach. Der Zustand wird verfolgt und angezeigt,
 // damit ein noch leeres Bild nicht wie „kein Regen“ aussieht.
@@ -858,10 +863,15 @@ function trackLayer(l,k,my){
   l.on('tileerror',()=>{errs++;});
   l.on('load',()=>{if(my!==loadId)return;lstate[k]=errs?'err':'ok';showLoad();});
 }
+let radarT0=0;
 function showLoad(){
   const n=frames.length,ok=lstate.filter(x=>x==='ok').length,err=lstate.filter(x=>x==='err').length,ld=n-ok-err;
   $('ticks').innerHTML=lstate.map((x,k)=>`<span class="${x}${k===idx?' cur':''}"></span>`).join('');
   $('rnote').textContent=ld>0?`Radarbilder laden … ${ok+err} von ${n}`:err?`${baseNote} ${err} Bild${err>1?'er':''} nicht verfügbar.`:baseNote;
+  // Antwortet der DWD kaum (Störung/Überlastung beim DWD), auf RainViewer hinweisen
+  if(prefs.src==='dwd'&&n&&(err>=3||(ok===0&&Date.now()-radarT0>12000))){
+    $('rnote').innerHTML=`Der DWD-Radardienst antwortet gerade ${err?'kaum':'sehr langsam'}. <button class="lnk" id="toRV">RainViewer nutzen</button>`;
+  }
   if(frames.length)stampSub();
 }
 function stampSub(){
@@ -903,7 +913,7 @@ async function loadRadar(){
   lstate=frames.map(()=>'ld');
   $('slider').max=frames.length-1;
   nowIdx=frames.reduce((b,f,i)=>+f.t<=Date.now()?i:b,0);idx=nowIdx;
-  layers=[];if(prefs.src==='dwd')dwdView();loadFrames(my);
+  layers=[];radarT0=Date.now();setTimeout(()=>{if(my===loadId)showLoad()},12500);if(prefs.src==='dwd')dwdView();loadFrames(my);
   const nf=frames.length-1-nowIdx;
   baseNote=note||`${frames.length} Bilder im ${prefs.src==='dwd'?step:10}-Minuten-Takt${nf>0?`, davon ${nf} Prognose`:''}.`;
   frame(nowIdx);showLoad();
