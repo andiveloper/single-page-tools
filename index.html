@@ -63,6 +63,12 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
     }
+    /* Lange drücken und ziehen verschiebt die Karte */
+    .tool { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: scale 0.2s, box-shadow 0.2s; }
+    .tool.drag { z-index: 5; scale: 1.03; cursor: grabbing; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); }
+    .tool.drag a { pointer-events: none; }
+    @media (prefers-color-scheme: dark) { .tool.drag { background: #2c2c2e; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7); } }
+    @media (prefers-reduced-motion: reduce) { .tool { transition: none; } }
     .tool .icon {
       flex: none;
       width: 64px; height: 64px;
@@ -162,5 +168,135 @@
       · <a href="https://github.com/andiveloper/single-page-tools">GitHub</a>
     </footer>
   </main>
+  <script>
+    // Reihenfolge der Tools: lange drücken und ziehen, gespeichert im Browser
+    (() => {
+      const KEY = 'uebersicht-reihenfolge';
+      const list = document.querySelector('.tools');
+      const cards = () => [...list.children];
+      const idOf = card => card.querySelector('.open').getAttribute('href');
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+      // Gespeicherte Reihenfolge anwenden. Neue Tools, die darin noch fehlen, bleiben am Ende.
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        if (Array.isArray(saved)) {
+          const rank = card => { const i = saved.indexOf(idOf(card)); return i < 0 ? saved.length : i; };
+          list.append(...cards().sort((a, b) => rank(a) - rank(b)));
+        }
+      } catch (e) { /* nichts oder Kaputtes gespeichert: Standardreihenfolge */ }
+
+      let press = null, drag = null, blockClick = false;
+
+      const slide = (card, dx, dy) => {
+        if (still.matches || (!dx && !dy)) return;
+        card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+      };
+      // Reihenfolge während des Ziehens nur über CSS „order“, damit das berührte Element im DOM bleibt
+      const arrange = to => {
+        const order = drag.others.slice();
+        order.splice(to, 0, drag.card);
+        order.forEach((card, i) => { card.style.order = i; });
+        return order;
+      };
+      const moveTo = to => {
+        const before = drag.others.map(card => card.getBoundingClientRect());
+        drag.to = to;
+        drag.order = arrange(to);
+        drag.others.forEach((card, i) => {
+          card.getAnimations().forEach(a => { if (!(a instanceof CSSTransition)) a.cancel(); });
+          const now = card.getBoundingClientRect();
+          slide(card, before[i].left - now.left, before[i].top - now.top);
+        });
+      };
+
+      const cancelPress = () => { if (press) clearTimeout(press.timer); press = null; };
+
+      function begin() {
+        const { card, id, x, y } = press;
+        press = null;
+        const all = cards(), from = all.indexOf(card);
+        drag = { card, id, x, y, startX: x, startY: y, from, to: from, order: all, others: all.filter(c => c !== card), left: card.offsetLeft, top: card.offsetTop, scroll: scrollY };
+        // Wo läge die Karte an jeder möglichen Stelle? Klappt auch bei ungleich hohen Karten und zwei Spalten.
+        drag.slots = all.map((_, i) => { arrange(i); return { x: card.offsetLeft, y: card.offsetTop }; });
+        arrange(from);
+        card.classList.add('drag');
+        try { card.setPointerCapture(id); } catch (e) { /* Finger schon weg */ }
+        navigator.vibrate?.(15);
+        drag.raf = requestAnimationFrame(autoScroll);
+      }
+
+      function update() {
+        const x = drag.left + drag.x - drag.startX, y = drag.top + drag.y - drag.startY + scrollY - drag.scroll;
+        let to = drag.to, best = Infinity;
+        drag.slots.forEach((s, i) => {
+          const d = Math.hypot(s.x - x, s.y - y);
+          if (d < best) { best = d; to = i; }
+        });
+        if (to !== drag.to) moveTo(to);
+        drag.card.style.transform = `translate(${x - drag.card.offsetLeft}px, ${y - drag.card.offsetTop}px)`;
+      }
+
+      // Am oberen und unteren Bildschirmrand mitscrollen
+      function autoScroll() {
+        if (!drag) return;
+        const edge = 72, over = drag.y < edge ? drag.y - edge : Math.max(0, drag.y - (innerHeight - edge));
+        if (over && drag.moved) {
+          const before = scrollY;
+          scrollBy(0, Math.max(-12, Math.min(12, over / 5)));
+          if (scrollY !== before) update();
+        }
+        drag.raf = requestAnimationFrame(autoScroll);
+      }
+
+      function end(keep) {
+        cancelPress();
+        if (!drag) return;
+        const { card, others, raf, from } = drag;
+        cancelAnimationFrame(raf);
+        if (!keep && drag.to !== from) moveTo(from);
+        const order = drag.order, changed = drag.to !== from;
+        const before = card.getBoundingClientRect();
+        drag = null;
+        blockClick = true;
+        setTimeout(() => { blockClick = false; }, 400);
+        card.classList.remove('drag');
+        card.style.transform = '';
+        if (changed) {
+          order.forEach(c => list.append(c));
+          try { localStorage.setItem(KEY, JSON.stringify(order.map(idOf))); } catch (e) { /* Speicher gesperrt */ }
+        }
+        [card, ...others].forEach(c => { c.style.order = ''; });
+        const now = card.getBoundingClientRect();
+        slide(card, (before.left + before.right - now.left - now.right) / 2, (before.top + before.bottom - now.top - now.bottom) / 2);
+      }
+
+      list.addEventListener('pointerdown', e => {
+        const card = e.target.closest('.tool');
+        if (!card || drag) return;
+        if (press) { cancelPress(); return; } // zweiter Finger: kein Verschieben
+        if (e.button || e.ctrlKey) return;
+        press = { card, id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(begin, 450) };
+      });
+      addEventListener('pointermove', e => {
+        if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) cancelPress();
+        if (!drag || e.pointerId !== drag.id) return;
+        drag.moved = true;
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+        update();
+      });
+      addEventListener('pointerup', e => { if (e.pointerId === (drag || press)?.id) end(true); });
+      addEventListener('pointercancel', e => { if (e.pointerId === (drag || press)?.id) end(false); });
+      addEventListener('blur', () => end(false));
+      addEventListener('resize', () => end(false));
+
+      // Während des Ziehens: nicht scrollen, kein Link-Menü, kein Link-Ziehen, kein Öffnen beim Loslassen
+      addEventListener('touchmove', e => { if (drag && e.cancelable) e.preventDefault(); }, { passive: false });
+      list.addEventListener('contextmenu', e => { if (drag) e.preventDefault(); else cancelPress(); });
+      list.addEventListener('dragstart', e => e.preventDefault());
+      list.addEventListener('click', e => { if (blockClick) { e.preventDefault(); blockClick = false; } }, true);
+    })();
+  </script>
 </body>
 </html>
