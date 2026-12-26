@@ -45,11 +45,15 @@ h2{margin:28px 4px 10px;font-size:20px;font-weight:600;letter-spacing:-.2px}
 .pic{display:block;position:relative;aspect-ratio:3/2;background:var(--fill)}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .msg{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font-size:15px;color:var(--muted)}
+.temp{position:absolute;right:8px;bottom:8px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:#fff;font-style:normal;font-size:15px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
+.temp:empty{display:none}
 .cap{display:block;padding:8px 12px 11px}
 .cap b,.cap span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap b{font-size:16px;font-weight:600;line-height:1.35}
 .cap span{font-size:14px;color:var(--muted);line-height:1.35}
 footer{margin:32px 4px 0;font-size:13px;color:var(--muted);text-align:center}
+footer a{color:var(--accent);text-decoration:none}
 
 /* ---------- Vollbild ---------- */
 #view{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#000;color:#f5f5f7;--accent:#0a84ff;
@@ -79,7 +83,7 @@ footer{margin:32px 4px 0;font-size:13px;color:var(--muted);text-align:center}
   </header>
   <p id="stand">Nordschwarzwald, jede Minute neu geladen</p>
   <div id="cams"></div>
-  <footer>Die Quelle steht beim jeweiligen Bild. Wie oft es erneuert wird, hängt von der Kamera ab.</footer>
+  <footer>Die Quelle steht beim jeweiligen Bild. Wie oft es erneuert wird, hängt von der Kamera ab. Temperatur: berechneter Wert für den Ort von <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (DWD ICON).</footer>
 </main>
 
 <div id="view" role="dialog" aria-modal="true" aria-labelledby="vName" hidden>
@@ -127,10 +131,19 @@ const REGIONS=[
     ['achern','Achern','Rathausplatz','https://achern.de/tools/webcam/webcam/achern-rathaus1.jpg','achern.de','https://achern.de/'],
     ['gaggenau','Gaggenau','Innenstadt','https://www.gaggenau.de/webcam/image00002.jpg','gaggenau.de','https://www.gaggenau.de/']]]
 ];
+// Koordinaten je Ort für die Temperatur
+const GEO={
+  'Mummelsee':[48.5966,8.2013],'Grindehütte':[48.6070,8.2030],'Seibelseckle':[48.5962,8.2179],'Ruhestein':[48.5623,8.2234],
+  'Unterstmatt':[48.6291,8.2066],'Mehliskopf':[48.6486,8.2409],'Herrenwies':[48.6667,8.2833],'Schliffkopf':[48.5364,8.2181],
+  'Kniebis':[48.4670,8.3034],'Obertal':[48.5332,8.2859],'Buchkopfturm':[48.4773,8.2365],'Freudenstadt':[48.4670,8.4137],
+  'Achern':[48.6312,8.0761],'Gaggenau':[48.8000,8.3333]
+};
 const CAMS=[];
 const $=id=>document.getElementById(id);
 const clock=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const status=c=>!c.time?(c.failed?'nicht erreichbar':'lädt …'):(c.failed?'zuletzt geladen ':'geladen ')+clock(c.time);
+const temps={};
+const degrees=c=>c.place in temps?(Math.round(temps[c.place])||0).toString().replace('-','−')+'\u00a0°C':'';
 const message=c=>c.shown?'':c.failed?'Nicht erreichbar':'Lädt …';
 
 // ---------- Übersicht ----------
@@ -140,13 +153,14 @@ for(const [title,list] of REGIONS){
   for(const [id,place,name,url,src,link] of list){
     const c={id,place,name,url,src,link,shown:'',time:null,tried:0,loading:null,failed:false,near:false},b=document.createElement('button');
     b.className='cam';
-    b.innerHTML=`<span class="pic"><img alt="" referrerpolicy="no-referrer" hidden><span class="msg"></span></span><span class="cap"><b>${place}</b><span>${name}</span></span>`;
+    b.innerHTML=`<span class="pic"><img alt="" referrerpolicy="no-referrer" hidden><span class="msg"></span><i class="temp"></i></span><span class="cap"><b>${place}</b><span>${name}</span></span>`;
     b.addEventListener('click',()=>{const st={v:'cam',id};history.pushState(st,'',urlFor(st));render();});
     c.el=b;g.append(b);CAMS.push(c);
   }
   $('cams').append(h,g);
 }
 function paint(c){
+  c.el.querySelector('i').textContent=degrees(c);
   const img=c.el.querySelector('img');
   img.hidden=!c.shown;
   if(c.shown&&img.src!==c.shown)img.src=c.shown;
@@ -174,13 +188,32 @@ function load(c){
   });
 }
 
+// ---------- Temperatur: aktueller Wert je Ort, alle 10 Minuten, auf die Höhe des Orts umgerechnet ----------
+let tempTried=0,tempTime=0;
+async function loadTemps(){
+  tempTried=Date.now();
+  const names=Object.keys(GEO),list=i=>names.map(n=>GEO[n][i]).join(',');
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${list(0)}&longitude=${list(1)}&current=temperature_2m&models=icon_seamless`);
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    names.forEach((n,i)=>{const t=d[i]?.current?.temperature_2m;if(Number.isFinite(t))temps[n]=t;else delete temps[n];});
+    tempTime=Date.now();
+  }catch(e){
+    if(Date.now()-tempTime>3600000)for(const n of names)delete temps[n]; // lieber keine als eine alte Temperatur
+  }
+  CAMS.forEach(paint);
+}
+
 // Nur laden, was gerade zu sehen ist (oder gleich kommt). Das spart unterwegs Datenvolumen.
 const wanted=()=>cur?[cur]:CAMS.filter(c=>c.near);
 function refreshOld(){
   if(document.hidden)return;
+  if(Date.now()-tempTried>=(Date.now()-tempTime<600000?600000:120000))loadTemps();
   for(const c of wanted())if(Date.now()-c.tried>=60000)load(c);
 }
 async function reload(){
+  loadTemps();
   for(const c of CAMS)c.tried=0;
   $('reload').classList.add('busy');
   const ok=await Promise.all(wanted().map(load));
@@ -212,7 +245,7 @@ function paintView(){
   if(c.shown&&img.src!==c.shown)img.src=c.shown;
   img.alt=`Webcam ${c.place}, ${c.name}`;
   $('vMsg').textContent=message(c);$('vMsg').hidden=!!c.shown;
-  $('vName').textContent=c.place;
+  $('vName').textContent=c.place+(degrees(c)&&' · '+degrees(c));
   $('vSub').textContent=`${c.name} · ${status(c)}`;
   $('vSrc').textContent=c.src;$('vSrc').href=c.link;
 }
