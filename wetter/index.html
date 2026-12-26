@@ -127,6 +127,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .seg.hours{margin:0 0 12px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .seg.hours button{flex:1}
 .bars.dense{gap:1px}
+/* Temperatur als Linie: unsichtbare Spalten zum Antippen, darüber eine SVG-Kurve */
+.bars.temp div{z-index:2}
+.bars.temp svg.tl{position:absolute;left:36px;right:36px;top:0;bottom:0;width:calc(100% - 72px);height:100%;overflow:visible;pointer-events:none;z-index:2}
+.bars.temp div.sel::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.5)}
+.bars.temp.pick div:not(.sel){opacity:1}
+.bars.temp .dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--c);z-index:3;pointer-events:none}
 .bars.dense i{border-radius:1.5px}
 .day .dn{display:flex;flex-direction:column;line-height:1.15}
 .day .dn small{font-size:12px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -146,6 +152,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 
   <div id="tabOv">
   <div class="seg hours" id="hoursSeg" role="group" aria-label="Zeitraum der Diagramme"><button data-v="24">24 Std</button><button data-v="48">48 Std</button><button data-v="72">72 Std</button></div>
+  <div class="box" style="--c:#ff9f0a"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M4.6 7V2.2a1.4 1.4 0 0 1 2.8 0V7a2.4 2.4 0 1 1-2.8 0z"/></svg>Temperatur · <span class="hrs">24</span> Std</div><div class="txt" id="tempTxt">–</div><div class="bars temp" id="tempBars"></div><div class="blab" id="tempLab"></div><div class="key"><span>Temperatur in °C</span></div></div>
+
   <div class="box" style="--c:var(--rain)"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="#fff"><path d="M6 1C6 1 2 5.5 2 8a4 4 0 0 0 8 0C10 5.5 6 1 6 1z"/></svg>Niederschlag · <span class="hrs">24</span> Std</div><div class="txt" id="rainTxt">–</div><div class="bars" id="rainBars"></div><div class="blab" id="rainLab"></div><div class="key"><span>Menge in mm</span><span>Wahrscheinlichkeit in %</span></div></div>
 
   <div class="box" style="--c:#ffd60a"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="6" r="2.4" fill="#fff"/><path d="M6 .8v1.4M6 9.8v1.4M.8 6h1.4M9.8 6h1.4M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1"/></svg>Sonne · <span class="hrs">24</span> Std</div><div class="txt" id="sunTxt">–</div><div class="bars" id="sunBars"></div><div class="blab" id="sunLab"></div><div class="key"><span>Sonnenminuten pro Std</span><span>Bewölkung in %</span></div></div>
@@ -552,11 +560,12 @@ function pickBar(box,x){
   el.classList.add('sel');box.classList.add('pick');
   const tip=document.createElement('span');tip.className='tipb';tip.textContent=barTips[box.id]?.[+el.dataset.i]||'';
   box.appendChild(tip);
+  if(box.dataset.ys){const ys=box.dataset.ys.split(','),d=document.createElement('span');d.className='dot';d.style.left=(el.offsetLeft+el.offsetWidth/2)+'px';d.style.top=ys[+el.dataset.i]+'%';box.appendChild(d);}
   const br=box.getBoundingClientRect(),er=el.getBoundingClientRect();
   const cx=er.left+er.width/2-br.left,w=tip.offsetWidth;
   tip.style.left=Math.max(4,Math.min(br.width-w-4,cx-w/2))+'px';
 }
-function clearPick(box){box.classList.remove('pick');box.querySelector('.sel')?.classList.remove('sel');box.querySelector('.tipb')?.remove();}
+function clearPick(box){box.classList.remove('pick');box.querySelector('.sel')?.classList.remove('sel');box.querySelector('.tipb')?.remove();box.querySelector('.dot')?.remove();}
 let pickBox=null;
 document.addEventListener('pointerdown',e=>{
   const box=e.target.closest('.bars');
@@ -567,6 +576,20 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointermove',e=>{if(pickBox&&e.buttons)pickBar(pickBox,e.clientX);});
 document.addEventListener('pointerup',()=>{pickBox=null;});
 document.addEventListener('pointercancel',()=>{pickBox=null;});
+function tempChart(id,lab,T,lo,hi){
+  const n=T.length,sp=hi-lo,y=v=>100-(v-lo)/sp*100;
+  bars(id,lab,T.map(x=>({t:x.t,a:0,b:0,tip:`${H2(x.t)} · ${String(Math.round(x.v*10)/10).replace('.',',')}\u00a0°C`})),null);
+  const box=$(id);
+  const lbl=v=>`${Math.round(v)}°`;
+  box.insertAdjacentHTML('afterbegin',[0,.5,1].map(f=>`<b class="gl${f?'':' z'}" style="bottom:${f*100}%"><span class="l">${lbl(lo+sp*f)}</span><span>${lbl(lo+sp*f)}</span></b>`).join(''));
+  // x: Mitte jeder Spalte (0..n), y: 0..100 – per viewBox auf die Fläche gestreckt
+  const pts=T.map((x,i)=>`${(i+.5).toFixed(2)},${y(x.v).toFixed(2)}`).join(' ');
+  box.insertAdjacentHTML('beforeend',`<svg class="tl" viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f0a" stop-opacity=".45"/><stop offset="1" stop-color="#ff9f0a" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="0.5,100 ${pts} ${(n-.5).toFixed(2)},100" fill="url(#tg)"/>
+    <polyline points="${pts}" fill="none" stroke="#ff9f0a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`);
+  box.dataset.ys=T.map(x=>y(x.v).toFixed(1)).join(',');
+}
 function bars(id,lab,rows,scale){
   // rows: {t, a: Hauptbalken 0-100, b: Hintergrund 0-100, night, col, tip}
   // scale: {max} – Y-Achse mit Linien bei 0, Hälfte und Maximum, Zahlen rechts (Einheit steht in der Legende)
@@ -590,6 +613,14 @@ function renderCharts(){
   const nS=`in den nächsten ${N}\u00a0Stunden`;
   const dd=t=>Math.round((Date.parse(t.slice(0,10))-Date.parse(c.time.slice(0,10)))/864e5);
   const day=t=>{const k=dd(t);return k===0?'':k===1?' (morgen)':k===2?' (übermorgen)':' ('+wdShort(t)+')';};
+
+  // Temperatur: Linie mit Fläche, Skala links und rechts in °C
+  const T=idx.map(i=>({t:h.time[i],v:h.temperature_2m[i]}));
+  const tmin=Math.min(...T.map(x=>x.v)),tmax=Math.max(...T.map(x=>x.v));
+  const lo=Math.floor((tmin-1)/2)*2,hi=Math.max(lo+4,Math.ceil((tmax+1)/2)*2),sp=hi-lo;
+  const warm=T.reduce((a,x)=>x.v>a.v?x:a,T[0]),cold=T.reduce((a,x)=>x.v<a.v?x:a,T[0]);
+  $('tempTxt').textContent=`Zwischen ${Math.round(tmin)}° und ${Math.round(tmax)}° ${nS}. Am wärmsten gegen ${H2(warm.t)}${day(warm.t)}, am kältesten gegen ${H2(cold.t)}${day(cold.t)}.`;
+  tempChart('tempBars','tempLab',T,lo,hi);
 
   // Niederschlag
   const P=idx.map(i=>({t:h.time[i],p:h.precipitation[i]??0,pp:h.precipitation_probability?.[i]??0}));
