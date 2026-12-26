@@ -10,6 +10,7 @@ Kleine Werkzeuge, jedes in genau einer HTML-Datei.
 | --- | --- |
 | ⛅ [Wetter](https://andiveloper.github.io/single-page-tools/wetter/) | Vorhersage, Regenradar und Unwetterwarnungen vom DWD. |
 | 📝 [Notizen](https://andiveloper.github.io/single-page-tools/notizen/) | Markdown-Notizen in Ordnern, mit Vorschau, To-dos, Versionen und ZIP-Export. Alles bleibt im Browser. |
+| 🌲 [Schwarzwald-Webcams](https://andiveloper.github.io/single-page-tools/webcams/) | Aktuelle Bilder von Mummelsee, Ruhestein und Hornisgrinde (Grindehütte). |
 
 ## Idee
 
