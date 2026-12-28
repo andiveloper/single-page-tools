@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Zug-Gucker Achern</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%84%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,system-ui,sans-serif;
+  --bg:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--muted:#6e6e73;--fill:rgba(118,118,128,.12);--line:rgba(0,0,0,.08);--rail:#b4b4ba;
+  --accent:#0071e3;--red:#d70015;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--fill:rgba(118,118,128,.24);--line:rgba(255,255,255,.1);--rail:#5a5a60;
+  --accent:#0a84ff;--red:#ff6961;--shadow:none;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:16px/1.47 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:0;border-radius:999px;background:var(--fill);padding:0 16px;margin:0}
+button{cursor:pointer}button:active{opacity:.5}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 40px) calc(env(safe-area-inset-left) + 16px)}
+header{display:flex;align-items:baseline;gap:12px;margin:0 4px}
+h1{flex:1;min-width:0;margin:0;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
+#clock{font-size:20px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.sub{margin:4px 4px 16px;font-size:15px;color:var(--muted)}
+h2{margin:32px 4px 10px;font-size:20px;font-weight:600;letter-spacing:-.2px}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:16px;overflow:hidden}
+.card p{margin:0}
+#next{font-size:15px;color:var(--muted);margin-bottom:12px}
+#next b{display:block;font-size:24px;line-height:1.2;letter-spacing:-.4px;color:var(--ink);margin:2px 0}
+#board{position:relative;overflow:hidden;margin:0 -16px}
+.lane{position:relative;height:78px;border-top:1px solid var(--line)}
+.lane>i{position:absolute;left:0;right:0;bottom:8px;height:5px;border-block:1.5px solid var(--rail)}
+.lane>span{position:absolute;top:4px;left:calc(8% + 10px);font-size:13px;line-height:1.3;color:var(--muted)}
+.tr{position:absolute;bottom:11px;width:48px}
+.tr svg{display:block;width:48px;height:16px}
+.tr small{display:block;font-size:12px;line-height:1.15;font-weight:600;letter-spacing:-.4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#now{position:absolute;top:0;bottom:24px;left:8%;width:2px;border-radius:2px;background:#ff453a}
+.ax{position:relative;height:24px;font-size:13px;color:var(--muted)}.ax span{position:absolute;top:4px;white-space:nowrap}
+.hint{font-size:13px;color:var(--muted);margin:10px 4px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.seg{display:flex;padding:2px;border-radius:999px;background:var(--fill)}
+.seg button{background:none;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.14);font-weight:600}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#636366}}
+.chip{font-size:15px}.chip[aria-pressed=true]{background:var(--accent);color:#fff}
+#best{margin:0 4px 12px;font-size:15px;color:var(--muted)}#best strong{color:var(--ink)}
+ol{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:62px 52px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#list li:first-child,#log li:first-child{border-top:0}
+#list{margin:-6px 0}
+#list time{font-size:17px;font-weight:600;line-height:1.2;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+#list time small{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted);white-space:nowrap}
+#list svg{display:block;width:52px;height:17px}
+#list b{display:block;font-weight:600;line-height:1.25}#list div{font-size:15px;line-height:1.3;color:var(--muted)}#list div b{color:var(--ink)}
+#list em{font-style:normal;font-size:13px;line-height:1.25;text-align:right;max-width:84px;color:var(--muted)}
+#list .q{color:var(--red);font-size:13px}
+.wag{display:block;width:100%;height:auto}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;font-size:15px;color:var(--muted)}.nums b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.6px;color:var(--ink)}
+.card p{font-size:15px}
+#see{background:var(--accent);color:#fff;font-weight:600}
+select{max-width:100%}
+#stat{color:var(--muted);margin-top:4px}
+#hrs{display:flex;align-items:end;gap:2px;height:96px;margin-top:14px}#hrs div{flex:1;min-width:0;font-size:12px;text-align:center;color:var(--muted)}#hrs i{display:block;background:var(--accent);border-radius:3px 3px 0 0}
+#log li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}#log{margin-top:8px}#log span{flex:1;line-height:1.35}#log small{color:var(--muted);font-size:14px}#log button{background:none;color:var(--red);padding:0 4px;font-size:15px}
+details{margin:20px 4px 0;font-size:14px;color:var(--muted)}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent)}details ul{padding-left:18px;margin:0}details li{margin:6px 0}
+a{color:var(--accent);text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Zug-Gucker</h1><div id="clock"></div></header>
+  <p class="sub">Wann rauscht in Achern ein Zug durch?</p>
+  <div class="card">
+    <div id="next"></div>
+    <div id="board" role="img" aria-label="Gleisgrafik mit den Zügen der nächsten 25 Minuten"></div>
+  </div>
+  <p class="hint">Fahrplan ohne Live-Daten: Verspätungen fehlen. Zeiten mit ~ sind berechnet, also etwa 5&nbsp;Minuten vorher da sein. Bei Durchfahrten hinter der weißen Linie bleiben.</p>
+
+  <h2>Der ganze Tag</h2>
+  <div class="row">
+    <div class="seg"><button id="d0">Heute</button><button id="d1">Morgen</button></div>
+    <input type="date" id="day" aria-label="Anderer Tag" min="2026-12-28" max="2027-05-14">
+  </div>
+  <div class="row"><button class="chip" id="fp">Durchfahrer</button><button class="chip" id="fh">Halten hier</button><button class="chip" id="early" aria-pressed="false">Frühere</button></div>
+  <p id="best"></p>
+  <div class="card"><ol id="list"></ol></div>
+
+  <h2>Güterzüge kommen ohne Fahrplan</h2>
+  <div class="card">
+    <svg class="wag" viewBox="0 0 600 62" aria-hidden="true">
+    <rect y="56" width="600" height="3" fill="#7a5a48"/>
+    <path d="M6 50V26l10-14h66v38z" fill="#c8102e"/><path d="M14 27l7-10h10v10z" fill="#bfe0f5"/><path d="M6 40h76v10H6z" fill="#8f0b20"/><path d="M48 12l10-9 10 9" fill="none" stroke="#333" stroke-width="2"/>
+    <g fill="#23477f"><rect x="94" y="16" width="56" height="30"/><rect x="286" y="16" width="56" height="30"/></g>
+    <g fill="#d97a1c"><rect x="152" y="16" width="56" height="30"/><rect x="478" y="16" width="112" height="30"/></g>
+    <rect x="344" y="16" width="56" height="30" fill="#2f7d5b"/>
+    <g fill="#8c97a5"><rect x="216" y="17" width="62" height="29" rx="14"/><rect x="408" y="17" width="62" height="29" rx="14"/></g>
+    <path d="M216 32h62v14h-62zM408 32h62v14h-62z" fill="#0002"/>
+    <g fill="#333"><path d="M92 46h118v4H92zM214 46h66v4h-66zM284 46h118v4H284zM406 46h66v4h-66zM476 46h116v4H476z"/>
+    <circle cx="22" cy="51" r="6"/><circle cx="66" cy="51" r="6"/><circle cx="106" cy="51" r="5"/><circle cx="196" cy="51" r="5"/><circle cx="226" cy="51" r="5"/><circle cx="268" cy="51" r="5"/><circle cx="298" cy="51" r="5"/><circle cx="388" cy="51" r="5"/><circle cx="418" cy="51" r="5"/><circle cx="460" cy="51" r="5"/><circle cx="490" cy="51" r="5"/><circle cx="578" cy="51" r="5"/></g>
+  </svg>
+    <div class="nums"><div><b>4,3</b>pro Stunde am Tag</div><div><b>4,7</b>pro Stunde in der Nacht</div></div>
+    <p>Ihre Fahrpläne werden nicht veröffentlicht. Die Messstation in Achern-Önsbach hat sie gezählt (Mittelwert 2022): Etwa alle 14&nbsp;Minuten kommt einer, auf allen Gleisen der Strecke. In den Nächten auf Sonntag und Montag ist es am ruhigsten.</p>
+  </div>
+
+  <h2>Logbuch</h2>
+  <div class="card">
+    <div class="row">
+      <select id="kind" aria-label="Zugart"><option>Güterzug</option><option>ICE</option><option>TGV</option><option>Nachtzug</option><option>Einzelne Lok</option><option>Sonderzug</option></select>
+      <select id="trk" aria-label="Gleis"><option value="">Gleis egal</option><option>Gleis 1</option><option>Gleis 2</option><option>Gleis 3</option><option>Schnellgleis</option></select>
+      <button id="see">Gesehen!</button>
+    </div>
+    <p id="stat" aria-live="polite"></p>
+    <div id="hrs" hidden></div>
+    <ol id="log"></ol>
+  </div>
+  <p class="hint">Die Einträge bleiben in diesem Browser.</p>
+
+  <details><summary>Woher die Zeiten kommen</summary>
+  <ul>
+    <li>Haltende Züge: Abfahrtsplan Achern der Deutschen Bahn, gültig ab 13.12.2026, mit echten Gleisangaben. Busse fehlen, ebenso Züge, die in Achern nur enden.</li>
+    <li>Durchfahrer: aus den Plänen von Karlsruhe, Baden-Baden, Offenburg und Freiburg berechnet. Rechnet mit ein paar Minuten Abweichung.</li>
+    <li>Gleis der Durchfahrer: Laut Messbericht fährt der Fernverkehr auf den westlichen Gleisen. Welches davon nach Norden und welches nach Süden führt, ist aus dem üblichen Rechtsverkehr abgeleitet. Bei Störungen und Bauarbeiten kann es anders sein.</li>
+    <li>„Heute evtl. anders“: Der Plan nennt für diesen Tag eine Ausnahme. Der Zug kann ausfallen oder zu anderer Zeit fahren.</li>
+    <li>Die App gilt bis 14. Mai 2027. Danach ändern sich viele Fernzüge.</li>
+  </ul>
+  <p><a href="https://db.info/downloads/schedule/Regeltafel_6.pdf" target="_blank" rel="noopener">Abfahrtsplan Achern (PDF)</a> · <a href="https://www.lubw.baden-wuerttemberg.de/laerm-und-erschuetterungen/messungen/bahnlaerm" target="_blank" rel="noopener">Messstation Achern</a></p></details>
+</main>
+<script>
+'use strict';
+// Tage: 1=Mo … 7=So. Bereiche/Ausnahmen als "T.M" oder "T.M-T.M" (Dezember = 2026, sonst 2027).
+// [Zeit, Zug, Ziel, Richtung n/s, Art, Tage, gültige Bereiche, unsichere Tage, Ausfälle]
+const A='1234567', P=[
+['0:22','ICE 77','Basel','s','ice','67','28.12-31.1'],
+['0:28','ICE 77','Basel','s','ice','67','6.2-11.4','7.3,20.3'],
+['0:51','NJ 402','Amsterdam','n','nj','234567','','9.1,21.1,23.1'],
+['4:38','NJ 403','Zürich','s','nj',A,'','9.1','3.1'],
+['5:36','NJ 471','Zürich','s','nj',A,'','','3.1'],
+['6:10','ICE 76','Hamburg','n','ice',A,'','10.1-12.1,17.1,18.1,24.1,25.1,29.1-1.2,5.3-22.3,28.3,29.3,5.4'],
+['6:22','ICE 271','Interlaken','s','ice',A,'','31.1,7.2,1.3-15.3'],
+['6:29','NJ 408','Zürich','s','nj',A,'5.1-11.1,6.2-1.3,9.3-15.3'],
+['6:35','ICE 204','Hamburg','n','ice',A,'','10.1,17.1,7.3,14.3'],
+['7:23','ICE 273','Zürich','s','ice',A,'','5.1-22.1,2.3-15.3'],
+['7:28','ICE 267','München','n','ice','123456','','','28.12,1.1-11.1,25.1-13.2,8.3,13.3-22.3,26.3-5.4'],
+['7:35','ICE 376','Berlin','n','ice',A,'','3.1,14.3'],
+['7:53','ICE 9588','Paris','s','tgv','12346','28.12-2.1,12.1-16.1,25.1-27.2,22.3-14.5','25.2,25.3-29.3,31.3'],
+['8:15','ICE 8','Hamburg','n','ice',A,'','28.3'],
+['8:22','ICE 275','Chur','s','ice',A,'','10.1,17.1,1.3-13.3'],
+['8:26','ICE 9568','Paris','s','tgv','123457','28.12-1.1,3.1,10.1,13.1-15.1,25.1-14.5','7.3-21.3,31.3,1.4,5.4-12.4'],
+['8:35','ICE 202','Hamburg','n','ice',A,'','28.3'],
+['9:23','ICE 101','Brig','s','ice',A],
+['9:24','ICE 1067','Stuttgart','n','ice',A,'29.12-17.1,2.2-5.2','','1.1'],
+['9:29','ECE 151','Mailand','s','ece',A,'','11.1,12.1,8.3'],
+['9:32','ICE 9561','Frankfurt','n','tgv','123456','','1.1,11.1,18.1-22.1,15.3-19.3,29.3'],
+['9:36','ICE 374','Berlin','n','ice',A],
+['9:53','TGV 9578','Paris','s','tgv',A,'','18.1-24.1,8.3-11.3,13.3,15.3-29.3'],
+['10:00','ICE 1067','Stuttgart','n','ice',A,'9.2-14.5','1.3-8.3'],
+['10:04','ICE 9571','Stuttgart','n','tgv','12345','29.12-31.12,12.1-15.1,25.1-14.5','29.3'],
+['10:05','TGV 9587','München','n','tgv','67','2.1-14.5','13.3'],
+['10:05','TGV 9587','München','n','tgv','15','1.1,29.3'],
+['10:05','FLX 10','Hamburg','n','flx','12456','28.12-5.2'],
+['10:15','ICE 74','Hamburg','n','ice',A,'','4.1,1.3-5.3,8.3-12.3,28.3'],
+['10:22','ICE 277','Chur','s','ice',A,'','1.3-13.3,15.3'],
+['10:35','ICE 200','Hamburg','n','ice',A],
+['11:23','ICE 103','Basel','s','ice',A,'','28.3'],
+['11:35','ICE 372','Berlin','n','ice',A],
+['11:43','ECE 71','Basel','s','ece',A,'','29.12-10.1,15.3-19.3'],
+['11:53','TGV 9576','Paris','s','tgv',A,'','18.1-24.1,8.3-21.3'],
+['12:05','ICE 9593','Stuttgart','n','tgv','6','','13.3'],
+['12:05','TGV 9573','Stuttgart','n','tgv','123457','28.12-3.1,12.1-15.1,17.1,25.1-14.5','14.3,28.3'],
+['12:15','ICE 6','Hamburg','n','ice',A,'','5.3-19.3,28.3'],
+['12:22','ICE 279','Interlaken','s','ice',A,'','8.3-13.3'],
+['12:26','ICE 9590','Paris','s','tgv',A],
+['12:35','ICE 108','Hamburg','n','ice',A],
+['13:23','ICE 105','Chur','s','ice',A,'','25.1-29.1,1.3-5.3,8.3-13.3,15.3,28.3'],
+['13:32','ICE 9591','Frankfurt','n','tgv',A],
+['13:36','ICE 370','Berlin','n','ice',A],
+['13:43','ECE 5','Basel','s','ece',A,'','29.12-10.1,15.3-19.3'],
+['14:15','ICE 72','Hamburg','n','ice',A,'','4.1,9.1,10.1,1.3-5.3,8.3-12.3,28.3'],
+['14:22','ICE 371','Basel','s','ice',A,'','1.3-13.3'],
+['14:24','TGV 9583','Frankfurt','n','tgv',A,'','11.1,18.1-28.1,1.2-4.2,13.3,14.3'],
+['14:35','ICE 106','Hamburg','n','ice',A],
+['15:23','ICE 107','Brig','s','ice',A,'','1.3-13.3,15.3'],
+['15:31','TGV 9580','Marseille','s','tgv',A,'28.12-3.1,13.1-17.1,25.1-14.5','8.3-14.3'],
+['15:35','ICE 278','Berlin','n','ice',A],
+['15:43','ICE 73','Basel','s','ice',A,'','4.1,5.3,8.3-19.3,28.3'],
+['15:47','FLX 10','Basel','s','flx','567','28.12-5.2'],
+['15:53','ICE 9574','Paris','s','tgv','12346','28.12-2.1,12.1-16.1,25.1-14.5','13.3-20.3,29.3'],
+['15:53','TGV 9584','Paris','s','tgv','7','3.1,17.1,31.1-28.2,4.4-14.5'],
+['15:53','TGV 9584','Paris','s','tgv','15','1.1,29.3'],
+['16:05','TGV 9575','Stuttgart','n','tgv',A,'','18.1-24.1,1.3-8.3,13.3,14.3'],
+['16:15','ECE 4','Hamburg','n','ece',A],
+['16:22','ICE 373','Chur','s','ice',A,'','1.3-9.3,11.3,12.3'],
+['16:35','ICE 104','Hamburg','n','ice',A,'','28.3'],
+['17:07','ECE 150','Frankfurt','n','ece',A,'','25.1-28.1,2.2-5.2'],
+['17:23','ICE 109','Zürich','s','ice',A,'','13.3'],
+['17:32','ICE 9563','Frankfurt','n','tgv',A],
+['17:35','ICE 276','Berlin','n','ice',A],
+['17:43','ICE 7','Basel','s','ice',A,'','28.3'],
+['17:53','TGV 9572','Paris','s','tgv',A,'28.12-3.1,12.1-17.1,25.1-14.5','8.3-13.3,15.3-21.3,27.3-29.3'],
+['18:05','TGV 9577','München','n','tgv',A,'','11.1,18.1-21.1,23.1,24.1,13.3,14.3'],
+['18:06','FLX 10','Berlin','n','flx','57','31.12-31.1'],
+['18:06','FLX 10','Berlin','n','flx',A,'28.12-30.12,2.1'],
+['18:15','ECE 70','Hamburg','n','ece',A,'','4.1-6.1'],
+['18:22','ICE 375','Interlaken','s','ice',A,'','1.3-9.3,11.3-13.3'],
+['18:26','ICE 9560','Paris','s','tgv',A],
+['18:35','ICE 102','Hannover','n','ice',A,'','28.3'],
+['18:50','ICE 1064','Basel','s','ice',A,'','1.3-8.3,5.4','31.12'],
+['19:23','ICE 201','Basel','s','ice',A,'','1.3-5.3','2.1'],
+['19:36','ICE 274','Frankfurt','n','ice',A],
+['19:43','ICE 75','Basel','s','ice',A,'','28.3'],
+['19:47','FLX 10','Basel','s','flx','13457','28.12-5.2','','31.12'],
+['19:53','TGV 9570','Paris','s','tgv',A,'','1.3-14.3'],
+['20:05','ICE 9589','Stuttgart','n','tgv','7','','14.3,28.3'],
+['20:05','ICE 9589','Stuttgart','n','tgv','15','1.1,29.3'],
+['20:05','TGV 9579','Stuttgart','n','tgv','12346','29.12-31.12,2.1,12.1-16.1,25.1-14.5','13.3,29.3'],
+['20:15','ICE 2','Frankfurt','n','ice',A,'','28.3'],
+['20:22','ICE 377','Brig','s','ice',A,'','6.2,7.2,1.3-9.3,11.3-13.3'],
+['20:35','ICE 100','Dortmund','n','ice',A],
+['20:38','ICE 266','Basel','s','ice','123457','','28.12,10.3','31.12,1.1,26.3,28.3'],
+['21:23','ICE 203','Basel','s','ice',A,'','20.1,1.2,1.3,3.3,4.3,6.3,7.3,13.3,20.3,21.3'],
+['21:35','ICE 272','Frankfurt','n','ice',A],
+['21:47','ICE 9','Basel','s','ice',A,'','7.3,28.3','2.1,3.1,10.1'],
+['22:05','ICE 9585','Stuttgart','n','tgv','123','28.12-30.12'],
+['22:05','ICE 9585','Stuttgart','n','tgv','12345','11.1-19.2,5.4-14.5'],
+['22:05','TGV 9597','Stuttgart','n','tgv','7','3.1-21.2,4.4-14.5'],
+['22:05','TGV 9597','Stuttgart','n','tgv','5','1.1'],
+['22:22','ICE 379','Basel','s','ice',A,'','8.1,9.1,11.1,15.1-24.1,28.1-5.2,1.3-4.3,6.3-15.3,17.3-21.3,25.3,27.3,28.3,31.3-3.4','3.1'],
+['22:43','NJ 409','Berlin / Prag','n','nj',A,'','8.1,9.1'],
+['22:49','NJ 470','Hamburg','n','nj','7'],
+['23:07','NJ 402','Amsterdam','n','nj','7','','3.1,10.1'],
+['23:44','NJ 470','Hamburg','n','nj','123456','','4.1'],
+['23:47','ICE 77','Basel','s','ice','1234','29.12-8.4','6.1,7.1,8.3-18.3','28.12,4.1'],
+['23:47','ICE 77','Basel','s','ice','123456','12.4-14.5']
+];
+// Halte: W = Mo–Fr, S = Mo–Sa, E = Sa/So (Feiertage zählen wie Sonntag), sonst täglich. [Zeiten, Linie, Ziel, Gleis, Regel]
+const H=[
+['5:02 6:02 7:13 8:07 9:17 10:17 11:17 12:17 13:17 14:17 15:17 16:17 17:17 18:17 19:17 20:17 21:17 22:17','RE 2','Karlsruhe','2'],
+['6:40 7:41 8:41 9:41 10:41 11:41 12:41 13:41 14:41 15:41 16:41 17:41 18:41 19:41 20:41 21:41','RE 2','Konstanz','3'],
+['5:26','RE 2','Offenburg','3'],['22:49','RE 2','Offenburg','3','S'],
+['7:54 8:52 9:52 10:52 11:52 12:52 13:52 14:52 15:52 16:52 17:52 20:52','RE 7','Karlsruhe','2'],
+['6:41 22:52 23:52','RE 7','Karlsruhe','2','S'],['18:54','RE 7','Karlsruhe','2','W'],['18:48','RE 7','Karlsruhe','2','E'],
+['8:09 9:09 10:09 11:09 12:09 13:09 14:09 15:09 16:09 17:09 18:09 19:09 20:09','RE 7','Basel','3'],
+['23:39','RE 7','Freiburg','3','S'],['0:41','RE 7','Offenburg','3','D'],
+['7:22 8:23 9:25 10:23 11:23 12:23 13:23 14:23 15:23 16:23 17:23 19:23 20:23','RB 45','Karlsruhe / Bretten','1','K'],
+['21:20 22:23','RB 45','Karlsruhe','1','K'],
+['5:32 6:22 6:48 18:23','RB 45','Karlsruhe','1','W'],['18:23','RB 45','Karlsruhe','2','E'],['8:36 17:36','RB 45','Kehl','3','E'],
+['7:20 8:22 9:22 10:22 12:27 13:22 14:22 16:22 17:22 18:22 19:22 20:22','RS 3','Ottenhöfen','10'],
+['5:09 6:06 11:22 15:35','RS 3','Ottenhöfen','10','W'],['15:22','RS 3','Ottenhöfen','10','E'],
+['6:53','RS 3','Oberharmersbach','1','W'],['19:12','RS 3','Ottenhöfen','1','W'],['21:12','RS 3','Offenburg','1'],['21:54','RS 3','Ottenhöfen','1']
+];
+const FT=['1.1','6.1','26.3','29.3','1.5','6.5'];
+const num=s=>{const[d,m]=s.split('.').map(Number);return(m==12?0:m)*100+d};
+const inR=(n,s)=>!!s&&s.split(',').some(r=>{const[a,b]=r.split('-').map(num);return n>=a&&n<=(b??a)});
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const ok=d=>d>=new Date(2026,11,28)&&d<new Date(2027,4,15);
+function trains(d){
+  if(!ok(d))return[];
+  const n=(d.getMonth()==11?0:d.getMonth()+1)*100+d.getDate(),w=d.getDay()||7,f=inR(n,FT.join()),out=[];
+  for(const[t,z,to,dir,k,days,r,q,x]of P)if(days.includes(w)&&(!r||inR(n,r))&&!inR(n,x))out.push({m:mins(t),t,z,to,k,l:dir=='n'?'N':'S',p:1,q:inR(n,q)});
+  const R={W:w<6&&!f,S:w<7&&!f,E:w>5||f,D:w>1&&!f,K:!inR(n,'11.1-17.1')};
+  for(const[ts,z,to,l,r]of H)if(!r||R[r])for(const t of ts.split(' '))out.push({m:mins(t),t,z,to,k:z=='RE 7'||z=='RE 2'?'re':'rb',l,p:0});
+  return out.sort((a,b)=>a.m-b.m||b.p-a.p);
+}
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LN=[['S','Schnellgleis Richtung Süden'],['N','Schnellgleis Richtung Norden'],['3','Gleis 3'],['2','Gleis 2'],['1','Gleis 1'],['10','Gleis 10']];
+const LT={S:'Schnellgleis Süd',N:'Schnellgleis Nord'},lane=l=>LT[l]||'Gleis '+l;
+const C={ice:['#f7f8fa','#d3122e','#28324a'],ece:['#e4e7ec','#d3122e','#28324a'],tgv:['#aebccd','#7b2a6b','#1d2c55'],nj:['#26336b','#e9c64a','#dfe8ff'],flx:['#7ac943','#fff','#23331a'],re:['#f4f4f0','#f2b800','#222'],rb:['#ffcf3a','#c8102e','#26324a']};
+const pic=k=>{const[a,b,c]=C[k],s=k=='ice'||k=='tgv'||k=='ece';return`<svg viewBox="0 0 58 19" aria-hidden="true"><path d="${s?'M1 14Q5 3 19 2H58V16H3Q0 16 1 14Z':'M2 16V6Q3 2 8 2H58V16Z'}" fill="${a}" stroke="#0004"/><path d="${s?'M9 8L15 4.5H19V8Z':'M4 9V6Q5 4 8 4H10V9Z'}" fill="${c}"/><path d="M22 5H56V8.5H22Z" fill="${c}"/><path d="M${s?3:2} 11H58V13H${s?2:2}Z" fill="${b}"/><path d="M8 17.5h9M24 17.5h9M42 17.5h9" stroke="#111b" stroke-width="2.5"/></svg>`};
+const mid=(d,p=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+p);
+const two=n=>String(n).padStart(2,'0'),hm=m=>two(Math.floor(m/60)%24)+':'+two(m%60);
+let off=0,pick=null,early=false,show={p:true,h:true,...(()=>{try{const s=JSON.parse(localStorage.getItem('zug-gucker-filter'));return s?{p:s.p!==false,h:s.h!==false}:{}}catch{return{}}})()},lastMin=-1;
+const upcoming=now=>{const m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;return[...trains(mid(now)),...trains(mid(now,1)).map(t=>({...t,m:t.m+1440}))].map(t=>({...t,in:t.m-m})).filter(t=>t.in>-1.5)};
+$('board').innerHTML=LN.map(([l,n])=>`<div class="lane" id="l${l}"><span>${n}</span><i></i><div></div></div>`).join('')+'<div id="now"></div><div class="ax">'+[[0,'jetzt'],[10,'10\u00a0Min.'],[20,'20\u00a0Min.']].map(([a,b])=>`<span style="left:${8+a*3.68}%">${b}</span>`).join('')+'</div>';
+function live(){
+  const now=new Date(),u=upcoming(now);
+  $('clock').textContent=hm(now.getHours()*60+now.getMinutes());
+  const n=u.find(t=>t.p&&!t.q&&t.in>0);
+  if(n){const i=Math.round(n.in);$('next').innerHTML=`Nächster Durchfahrer<b>${n.z} nach ${n.to}</b>gegen ${hm(n.m)} Uhr, ${i<1?'jetzt gleich':i<90?'in etwa '+i+'\u00a0Min.':'in etwa '+Math.round(i/60)+'\u00a0Std.'}, ${lane(n.l)}`}
+  else $('next').textContent='Für heute liegt kein Fahrplan vor. Die App gilt vom 28.12.2026 bis 14.5.2027.';
+  for(const[l]of LN)$('l'+l).lastChild.innerHTML=u.filter(t=>t.l==l&&t.in<26).map((t,i,a)=>(t.at=i?Math.max(t.in,a[i-1].at+4):t.in,t)).map(t=>`<div class="tr" style="left:${8+t.at*3.68}%"><small>${t.z}<br>${t.p?'~':''}${hm(t.m)}</small>${pic(t.k)}</div>`).join('');
+  const k=now.getDate()*1440+now.getHours()*60+now.getMinutes();if(k!=lastMin){lastMin=k;list()}
+}
+function list(){
+  const now=new Date(),d=pick||mid(now,off),today=+d==+mid(now),nm=now.getHours()*60+now.getMinutes(),all=trains(d);
+  $('d0').setAttribute('aria-pressed',!pick&&off==0);$('d1').setAttribute('aria-pressed',!pick&&off==1);$('early').hidden=!today;
+  let b=[0,0];for(let s=today?Math.max(480,nm):480;s<=1110;s++){const c=all.filter(t=>t.p&&!t.q&&t.m>=s&&t.m<s+30).length;if(c>b[1])b=[s,c]}
+  const ds=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  $('best').innerHTML=b[1]?`${ds}. Beste halbe Stunde${today?' ab jetzt':''} am Tag: <strong>${hm(b[0])} bis ${hm(b[0]+30)} Uhr</strong> mit ${b[1]} Durchfahrern.`:ds+'.';
+  const v=all.filter(t=>(t.p?show.p:show.h)&&(!today||early||t.m>=nm-1));
+  $('list').innerHTML=v.map(t=>`<li><time>${t.p?'~':''}${hm(t.m)}<small>${t.p?'fährt durch':'hält'}</small></time>${pic(t.k)}<div><b>${t.z}</b>nach ${t.to}${t.q?'<br><span class="q">heute evtl. anders</span>':''}</div><em>${lane(t.l)}</em></li>`).join('')||'<li style="display:block">Keine Züge für diese Auswahl.</li>';
+}
+$('d0').onclick=()=>{off=0;pick=null;$('day').value='';list()};
+$('d1').onclick=()=>{off=1;pick=null;$('day').value='';list()};
+$('day').onchange=e=>{const[y,m,d]=e.target.value.split('-').map(Number);pick=y?new Date(y,m-1,d):null;list()};
+for(const[i,k]of[['fp','p'],['fh','h']]){const b=$(i);b.setAttribute('aria-pressed',show[k]);b.onclick=()=>{show[k]=!show[k];b.setAttribute('aria-pressed',show[k]);try{localStorage.setItem('zug-gucker-filter',JSON.stringify(show))}catch{}list()}}
+$('early').onclick=()=>{early=!early;$('early').setAttribute('aria-pressed',early);list()};
+live();setInterval(live,5000);
+
+// Logbuch: liegt nur in diesem Browser
+const KEY='zug-gucker-logbuch';
+const read=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a.filter(x=>x&&Number.isFinite(x.t)):[]}catch{return[]}};
+const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));log()}catch{$('stat').textContent='Dieser Browser lässt das Speichern nicht zu.'}};
+function log(){
+  const r=read().sort((a,b)=>b.t-a.t),g=r.filter(x=>x.k=='Güterzug');
+  $('stat').textContent=r.length?`${r.length} ${r.length==1?'Zug':'Züge'} eingetragen, davon ${g.length} ${g.length==1?'Güterzug':'Güterzüge'}.${g.length?' Die Balken zeigen die Güterzüge nach Uhrzeit.':''}`:'Noch leer. Wer sieht den ersten Güterzug?';
+  const h=Array(24).fill(0);g.forEach(x=>h[new Date(x.t).getHours()]++);const mx=Math.max(1,...h);
+  $('hrs').hidden=!g.length;$('hrs').innerHTML=h.map((c,i)=>`<div title="${i} Uhr: ${c}"><i style="height:${c/mx*66}px"></i>${i%6?'&nbsp;':i}</div>`).join('');
+  $('log').innerHTML=r.slice(0,30).map(x=>`<li><span><b>${esc(x.k)}</b>${x.g?', '+esc(x.g):''}<br><small>${new Date(x.t).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})} Uhr</small></span><button data-t="${x.t}">Löschen</button></li>`).join('');
+}
+$('see').onclick=()=>save([...read(),{t:Date.now(),k:$('kind').value,g:$('trk').value}]);
+$('log').onclick=e=>{const b=e.target.closest('button');if(b)save(read().filter(x=>x.t!=b.dataset.t))};
+addEventListener('storage',e=>{if(e.key==KEY||e.key===null)log()});
+log();
+}
+</script>
+</body>
+</html>
