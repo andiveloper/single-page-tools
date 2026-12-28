@@ -11,6 +11,7 @@ Kleine Werkzeuge, jedes in genau einer HTML-Datei.
 | ⛅ [Wetter](https://andiveloper.github.io/single-page-tools/wetter/) | Vorhersage, Regenradar und Unwetterwarnungen vom DWD. |
 | 📝 [Notizen](https://andiveloper.github.io/single-page-tools/notizen/) | Markdown-Notizen in Ordnern, mit Vorschau, To-dos, Versionen und ZIP-Export. Alles bleibt im Browser. |
 | 🌲 [Schwarzwald-Webcams](https://andiveloper.github.io/single-page-tools/webcams/) | Aktuelle Bilder und Temperaturen aus dem Nordschwarzwald: Mummelsee, Hornisgrinde, Seibelseckle, Ruhestein und mehr. |
+| 🚄 [Zug-Gucker Achern](https://andiveloper.github.io/single-page-tools/zug-gucker/) | Wann welcher Zug am Bahnhof Achern durchfährt oder hält, als Gleisgrafik und Tagesplan (bis 14. Mai 2027), mit Logbuch für Güterzüge. |
 
 Auf der Übersichtsseite lassen sich die Karten umsortieren: lange drücken und ziehen. Die Reihenfolge bleibt im Browser gespeichert.
 
