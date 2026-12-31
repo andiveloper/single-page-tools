@@ -210,7 +210,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
   <div class="hint" id="clkHint">Für Details auf eine Uhrzeit oder einen Punkt tippen</div>
   <div id="clkSel" hidden></div>
   <p id="clkTxt"></p>
-  <div class="lg"><span><i style="background:var(--sun)"></i>Sonne</span><span><i style="background:var(--rain)"></i>Regen</span><span><i style="background:#30d158"></i>Sonnenaufgang</span><span><i style="background:#ff6b1a"></i>Sonnenuntergang</span><span><i class="ln" style="background:rgba(var(--fg-rgb),.45)"></i>Temperatur</span></div>
+  <div class="lg"><span><i style="background:var(--sun)"></i>Sonne</span><span><i style="background:var(--rain)"></i>Regen</span><span><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="#ff9f0a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14a6 6 0 0 1 12 0M1 14h16M9 2v5M6.5 4.5L9 2l2.5 2.5"/></svg>Sonnenaufgang</span><span><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="#ff6b1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14a6 6 0 0 1 12 0M1 14h16M9 2v5M6.5 4.5L9 7l2.5-2.5"/></svg>Sonnenuntergang</span><span><i class="ln" style="background:rgba(var(--fg-rgb),.45)"></i>Temperatur</span></div>
   </section>
   </div>
   <div id="tabOv" hidden>
@@ -651,9 +651,10 @@ function renderClock(d){
   const evs=ev.filter(([t])=>t>now&&t<END).sort((a,b)=>a[0]-b[0]);
   // nächster Sonnenaufgang (grün) und -untergang (orange) stehen immer auf der Uhr, auch wenn sie mehr als 12 Std entfernt sind
   const nxt=n=>ev.filter(([t,k])=>k===n&&t>now).sort((a,b)=>a[0]-b[0])[0];
-  const dots=[nxt('Sonnenaufgang'),nxt('Sonnenuntergang')].filter(Boolean).map(([t,n])=>({t,n,a:ang(t),c:n==='Sonnenaufgang'?'#30d158':'#ff6b1a'}));
+  const dots=[nxt('Sonnenaufgang'),nxt('Sonnenuntergang')].filter(Boolean).map(([t,n])=>({t,n,a:ang(t),c:n==='Sonnenaufgang'?'#ff9f0a':'#ff6b1a',d:n==='Sonnenaufgang'?'M3 14a6 6 0 0 1 12 0M1 14h16M9 2v5M6.5 4.5L9 2l2.5 2.5':'M3 14a6 6 0 0 1 12 0M1 14h16M9 2v5M6.5 4.5L9 7l2.5-2.5'}));
   if(clkEv&&!dots.some(o=>o.t===clkEv.t))clkEv=null;
-  for(const o of dots){const [x,y]=pt(R,o.a),on=clkEv?.t===o.t;g+=`<circle cx="${x}" cy="${y}" r="${on?9:7}" fill="${o.c}" stroke="${on?'var(--fg)':'var(--card)'}" stroke-width="2.5"/>`;}
+  for(const o of dots){const [x,y]=pt(R,o.a),on=clkEv?.t===o.t;
+    g+=`<g class="sunev" transform="translate(${x} ${y})"><circle r="${on?16:14}" fill="var(--card)" stroke="${on?'var(--fg)':o.c}" stroke-width="${on?2.5:1.8}"/><path d="${o.d}" transform="translate(-9 -9.6)" fill="none" stroke="${o.c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;}
   // gewählte Stunde umrahmen
   if(clkSel!=null&&(clkSel+HR<=now||clkSel>=END))clkSel=null;
   if(clkSel!=null){const a0=ang(Math.max(clkSel,now)),a1=a0+(Math.min(clkSel+HR,END)-Math.max(clkSel,now))/HR*30,ro=145,ri=127;
