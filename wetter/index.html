@@ -560,6 +560,16 @@ async function openDetail(p,fromHistory){
 }
 $('back').addEventListener('click',()=>{if(history.state?.v==='detail')history.go(history.state.tab&&history.state.tab!=='uhr'?-2:-1);else{history.replaceState({v:'list'},'',urlFor({v:'list'}));showList();}});
 function showList(){closeRadar();show('list');refreshList();}
+// Daten alle 15 Minuten neu holen, solange die Seite offen und sichtbar ist (auch nach Rückkehr in den Tab)
+let lastAuto=Date.now();
+function autoRefresh(){
+  if(document.visibilityState!=='visible'||Date.now()-lastAuto<15*60000)return;
+  lastAuto=Date.now();
+  if(!$('detail').hidden&&cur){const p=cur;getWx(p,true).then(d=>{if(cur===p)renderDetail(d);}).catch(()=>{});}
+  else if(!$('list').hidden)refreshList();
+}
+setInterval(autoRefresh,60000);
+document.addEventListener('visibilitychange',autoRefresh);
 
 // Schlichte Strich-Symbole (wie SF Symbols) für die Wochenkarte
 function lineIcon(c,size=20){
