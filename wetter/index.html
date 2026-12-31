@@ -181,6 +181,16 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 .clk .hand{stroke:var(--fg);stroke-linecap:round}
 .clk .hand.m{stroke-width:4}.clk .hand.h{stroke-width:6}
 .clk .ct{fill:var(--fg);font-size:20px;font-weight:500;text-anchor:middle;dominant-baseline:central}
+/* Details zur angetippten Stunde */
+#clkSel{margin:10px 2px 0;padding:12px 14px;border-radius:16px;background:var(--glass2)}
+#clkSel .hd{display:flex;align-items:center;gap:10px}
+#clkSel .hd b{font-size:17px;font-weight:600;flex:1}
+#clkSel .hd span{color:var(--mute);font-size:15px}
+#clkSel .x{width:44px;height:44px;margin:-10px -12px -10px 0;display:grid;place-items:center;color:var(--mute);font-size:22px;border-radius:22px}
+#clkSel .gr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;font-size:15px}
+#clkSel .gr div{display:flex;flex-direction:column}
+#clkSel .gr small{font-size:12px;color:var(--mute);font-weight:500}
+.clk .hint{font-size:13px;color:var(--mute);text-align:center;margin-top:2px}
 #clkTxt{font-size:17px;line-height:1.4;margin:14px 6px 0}
 #clkTxt b{font-weight:600}
 .clk .lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 6px 0;font-size:14px;color:var(--mute)}
@@ -197,8 +207,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 
   <div id="tabUhr" hidden>
   <section class="clk"><div class="pl" id="clkName"></div><svg id="clock" viewBox="-200 -200 400 400" role="img" aria-label="Wetteruhr für die nächsten 12 Stunden"></svg>
+  <div class="hint" id="clkHint">Für Details auf eine Uhrzeit oder einen Punkt tippen</div>
+  <div id="clkSel" hidden></div>
   <p id="clkTxt"></p>
-  <div class="lg"><span><i style="background:var(--sun)"></i>Sonne</span><span><i style="background:var(--rain)"></i>Regen</span><span><i style="background:#ff6b1a"></i>Sonnenauf- und -untergang</span><span><i class="ln" style="background:rgba(var(--fg-rgb),.45)"></i>Temperatur</span></div>
+  <div class="lg"><span><i style="background:var(--sun)"></i>Sonne</span><span><i style="background:var(--rain)"></i>Regen</span><span><i style="background:#30d158"></i>Sonnenaufgang</span><span><i style="background:#ff6b1a"></i>Sonnenuntergang</span><span><i class="ln" style="background:rgba(var(--fg-rgb),.45)"></i>Temperatur</span></div>
   </section>
   </div>
   <div id="tabOv" hidden>
@@ -542,7 +554,7 @@ let cur=null;
 function show(v){for(const id of['list','detail'])$(id).hidden=id!==v;window.scrollTo(0,0);}
 async function openDetail(p,fromHistory){
   if(!fromHistory)go({v:'detail',id:p.id});
-  cur=p;show('detail');setTab(history.state?.tab||'uhr');$('clkName').textContent=p.name;$('clock').innerHTML='';$('clkTxt').textContent='';
+  cur=p;show('detail');setTab(history.state?.tab||'uhr');$('clkName').textContent=p.name;clkSel=null;clkEv=null;$('clock').innerHTML='';$('clkTxt').textContent='';
   $('dName').textContent=p.name;$('dTemp').textContent='–';$('dCond').textContent='Lädt …';$('dHL').textContent='';$('hL').innerHTML='';$('hR').innerHTML='';
   try{renderDetail(await getWx(p));}catch(e){$('dCond').textContent='Vorhersage nicht verfügbar';}
 }
@@ -588,7 +600,7 @@ function renderWeek(d){
 // ---------- Wetteruhr ----------
 // Zifferblatt mit den nächsten 12 Stunden: innerer Ring = Sonne/Regen in 15-Minuten-Schritten,
 // orange Punkte = Sonnenauf- und -untergang, äußere Linie = Temperaturverlauf, außen die Werte je Stunde.
-let clockD=null,clockTimer=null;
+let clockD=null,clockTimer=null,clkSel=null,clkCtx=null,clkEv=null;
 function renderClock(d){
   clockD=d||clockD;d=clockD;if(!d)return;
   const h=d.hourly,dl=d.daily,m15=d.minutely_15||{};
@@ -637,7 +649,16 @@ function renderClock(d){
   const ev=[];
   (dl.sunrise||[]).forEach(t=>ev.push([P(t),'Sonnenaufgang']));(dl.sunset||[]).forEach(t=>ev.push([P(t),'Sonnenuntergang']));
   const evs=ev.filter(([t])=>t>now&&t<END).sort((a,b)=>a[0]-b[0]);
-  for(const [t] of evs){const [x,y]=pt(R,ang(t));g+=`<circle cx="${x}" cy="${y}" r="6.5" fill="#ff6b1a" stroke="var(--card)" stroke-width="2.5"/>`;}
+  // nächster Sonnenaufgang (grün) und -untergang (orange) stehen immer auf der Uhr, auch wenn sie mehr als 12 Std entfernt sind
+  const nxt=n=>ev.filter(([t,k])=>k===n&&t>now).sort((a,b)=>a[0]-b[0])[0];
+  const dots=[nxt('Sonnenaufgang'),nxt('Sonnenuntergang')].filter(Boolean).map(([t,n])=>({t,n,a:ang(t),c:n==='Sonnenaufgang'?'#30d158':'#ff6b1a'}));
+  if(clkEv&&!dots.some(o=>o.t===clkEv.t))clkEv=null;
+  for(const o of dots){const [x,y]=pt(R,o.a),on=clkEv?.t===o.t;g+=`<circle cx="${x}" cy="${y}" r="${on?9:7}" fill="${o.c}" stroke="${on?'var(--fg)':'var(--card)'}" stroke-width="2.5"/>`;}
+  // gewählte Stunde umrahmen
+  if(clkSel!=null&&(clkSel+HR<=now||clkSel>=END))clkSel=null;
+  if(clkSel!=null){const a0=ang(Math.max(clkSel,now)),a1=a0+(Math.min(clkSel+HR,END)-Math.max(clkSel,now))/HR*30,ro=145,ri=127;
+    const [x0,y0]=pt(ro,a0),[x1,y1]=pt(ro,a1),[x2,y2]=pt(ri,a1),[x3,y3]=pt(ri,a0);
+    g+=`<path d="M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z" fill="rgba(var(--fg-rgb),.12)" stroke="var(--fg)" stroke-width="2" stroke-linejoin="round"/>`;}
   // Jetzt-Markierung, Symbol und Temperatur, Zeiger
   {const [x0,y0]=pt(127,ang(now)),[x1,y1]=pt(145,ang(now));g+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--fg)" stroke-width="3" stroke-linecap="round"/>`;}
   g+=`<g transform="translate(-16 -62)">${icon(d.current.weather_code,d.current.is_day,32).replace('<svg ','<svg x="0" y="0" ')}</g>`;
@@ -645,6 +666,7 @@ function renderClock(d){
   const mins=(now/60e3)%720,ha=mins/2,ma=(mins%60)*6;
   {const [hx,hy]=pt(54,ha),[mx,my]=pt(90,ma);g+=`<line class="hand h" x1="0" y1="0" x2="${hx}" y2="${hy}"/><line class="hand m" x1="0" y1="0" x2="${mx}" y2="${my}"/><circle r="6" fill="var(--fg)"/><circle r="2.2" fill="var(--card)"/>`;}
   $('clock').innerHTML=g;
+  clkCtx={now,END,HR,hIdx,ang,d,dots,pt,R};showClkSel();
   // Satz darunter
   const fmt=t=>{const x=new Date(t);return x.getUTCHours()+(x.getUTCMinutes()?':'+String(x.getUTCMinutes()).padStart(2,'0'):'');};
   const runs=[];for(const z of slots){const L=runs[runs.length-1];if(L&&L.st===z.st&&L.b===z.a)L.b=z.b;else runs.push({st:z.st,a:z.a,b:z.b});}
@@ -662,6 +684,52 @@ function renderClock(d){
   const sent=parts.map(p=>p.x).join(', ');
   $('clkTxt').innerHTML=`<b>${hm}\u00a0Uhr:</b> ${esc(sent.charAt(0).toUpperCase()+sent.slice(1))}.`;
   clearTimeout(clockTimer);clockTimer=setTimeout(()=>renderClock(),30e3);
+}
+
+// Antippen (oder Ziehen) auf der Uhr: Stunde wählen und Details zeigen
+function clkHour(e){
+  if(!clkCtx)return null;
+  const sv=$('clock'),m=sv.getScreenCTM();if(!m)return;
+  const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+  if(Math.hypot(q.x,q.y)>198)return null;
+  const {now,HR,ang}=clkCtx,a=(Math.atan2(q.x,-q.y)*180/Math.PI+360)%360;
+  const T=now+((a-ang(now)+360)%360)/30*HR;return Math.floor(T/HR)*HR;
+}
+// Tippen wählt eine Stunde (nochmal tippen schließt), Ziehen mit dem Finger wandert über die Stunden
+let clkDrag=false;
+function clkDot(e){
+  if(!clkCtx)return null;const m=$('clock').getScreenCTM();if(!m)return null;
+  const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+  let best=null,bd=20;for(const o of clkCtx.dots){const [x,y]=clkCtx.pt(clkCtx.R,o.a),dd=Math.hypot(q.x-x,q.y-y);if(dd<bd){bd=dd;best=o;}}
+  return best;
+}
+$('clock').addEventListener('pointerdown',e=>{
+  const o=clkDot(e);if(o){clkSel=null;clkEv=clkEv?.t===o.t?null:{t:o.t,n:o.n};renderClock();return;}
+  const hs=clkHour(e);if(hs==null)return;clkDrag=true;$('clock').setPointerCapture?.(e.pointerId);clkEv=null;clkSel=hs===clkSel?null:hs;renderClock();});
+$('clock').addEventListener('pointermove',e=>{if(!clkDrag)return;const hs=clkHour(e);if(hs!=null&&hs!==clkSel&&!clkEv){clkSel=hs;renderClock();}});
+addEventListener('pointerup',()=>{clkDrag=false;});addEventListener('pointercancel',()=>{clkDrag=false;});
+function showClkSel(){
+  const el=$('clkSel');
+  if(clkEv&&clkCtx){
+    const x=new Date(clkEv.t),dd=Math.floor(clkEv.t/864e5)-Math.floor(clkCtx.now/864e5);
+    const hm=String(x.getUTCHours()).padStart(2,'0')+':'+String(x.getUTCMinutes()).padStart(2,'0');
+    el.innerHTML=`<div class="hd"><b>${clkEv.n}${dd===1?' (morgen)':''}</b><span style="font-size:22px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums">${hm} Uhr</span><button class="x" id="clkX" aria-label="Schließen">×</button></div>`;
+    el.hidden=false;$('clkHint').hidden=true;$('clkX').onclick=()=>{clkEv=null;renderClock();};return;
+  }
+  if(clkSel==null||!clkCtx){el.hidden=true;$('clkHint').hidden=false;return;}
+  const {hIdx,d,now}=clkCtx,h=d.hourly,i=hIdx[clkSel];if(i==null){el.hidden=true;return;}
+  const hr=new Date(clkSel).getUTCHours(),dayD=Math.floor(clkSel/864e5)-Math.floor(now/864e5);
+  const v=(k,f)=>h[k]?.[i]==null?'–':f(h[k][i]);
+  const mm=x=>x<.05?'0\u00a0mm':x.toFixed(1).replace('.',',')+'\u00a0mm';
+  el.innerHTML=`<div class="hd">${icon(h.weather_code[i],h.is_day?.[i]??1,30)}<b>${hr}–${(hr+1)%24}\u00a0Uhr${dayD===1?' (morgen)':''}</b><span>${esc(txt(h.weather_code[i]))}</span><button class="x" id="clkX" aria-label="Details schließen">×</button></div>`+
+    `<div class="gr"><div><small>Temperatur</small>${v('temperature_2m',x=>Math.round(x)+'\u00a0°C')}</div>`+
+    `<div><small>Regenwahrscheinlichkeit</small>${v('precipitation_probability',x=>x+'\u00a0%')}</div>`+
+    `<div><small>Regenmenge</small>${v('precipitation',mm)}</div>`+
+    `<div><small>Sonne</small>${v('sunshine_duration',x=>Math.round(x/60)+'\u00a0min')}</div>`+
+    `<div><small>Bewölkung</small>${v('cloud_cover',x=>Math.round(x)+'\u00a0%')}</div>`+
+    `<div><small>Wind / Böen</small>${v('wind_speed_10m',x=>Math.round(x))} / ${v('wind_gusts_10m',x=>Math.round(x)+'\u00a0km/h')}</div></div>`;
+  el.hidden=false;$('clkHint').hidden=true;
+  $('clkX').onclick=()=>{clkSel=null;renderClock();};
 }
 
 function renderDetail(d){
