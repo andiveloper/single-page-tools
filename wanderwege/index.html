@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<title>Kinderwanderwege</title>
+<title>Ausflüge mit Kindern</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%BE%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -34,7 +34,11 @@ h1{margin:0 4px;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:
 .search svg{position:absolute;left:12px;top:11px;color:var(--muted)}
 .search input{width:100%;height:44px;padding:0 12px 0 42px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);font:17px var(--font);-webkit-appearance:none;appearance:none}
 .search input::placeholder{color:var(--muted);opacity:1}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:2px;border-radius:12px;background:var(--fill)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:2px;border-radius:12px;background:var(--fill)}
+.mode{margin-top:18px}
+.mode+.search{margin-top:12px}
+.seg+.seg{margin-top:12px}
+[hidden]{display:none!important}
 .seg button{height:44px;border-radius:10px;font-size:15px;font-weight:500}
 .seg [aria-pressed=true]{background:var(--thumb);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.14)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -73,16 +77,21 @@ footer{margin:32px 4px 0;font-size:13px;color:var(--muted);text-align:center}
 </head>
 <body>
 <main>
-  <h1>Kinderwanderwege</h1>
-  <p class="sub">Rund um Kappelrodeck, bis 5&nbsp;km lang, von nah nach fern</p>
+  <h1>Ausflüge mit Kindern</h1>
+  <p class="sub">Rund um Kappelrodeck, von nah nach fern</p>
+  <div class="seg mode" id="mode" role="group" aria-label="Art"><button data-v="wandern">Wandern</button><button data-v="ausfluege">Ausflüge</button></div>
 
   <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
     <input id="q" type="search" placeholder="Hexe, Räuber, Wasser …" aria-label="Wege suchen" autocomplete="off"></label>
   <div class="seg" id="seg" role="group" aria-label="Umkreis">
     <button data-v="10">10&nbsp;km</button><button data-v="20">20&nbsp;km</button><button data-v="30">30&nbsp;km</button><button data-v="50">50&nbsp;km</button>
   </div>
+  <div class="seg" id="where" role="group" aria-label="Drinnen oder draußen" data-mode="ausfluege">
+    <button data-v="">Alle</button><button data-v="drinnen">Drinnen</button><button data-v="draußen">Draußen</button>
+  </div>
   <div class="pills" id="pills" role="group" aria-label="Filter">
-    <button data-k="short">Weg bis 2&nbsp;km</button><button data-k="stroller">Kinderwagen</button><button data-k="open">Noch nicht gelaufen</button>
+    <button data-k="short" data-mode="wandern">Weg bis 2&nbsp;km</button><button data-k="stroller" data-mode="wandern">Kinderwagen</button><button data-k="open" data-mode="wandern">Noch nicht gelaufen</button>
+    <button data-k="museum" data-mode="ausfluege">Nur Museen</button><button data-k="unseen" data-mode="ausfluege">Noch nicht besucht</button>
   </div>
   <p id="count" role="status"></p>
   <div id="list"></div>
@@ -90,10 +99,12 @@ footer{margin:32px 4px 0;font-size:13px;color:var(--muted);text-align:center}
   <h2>Gut zu wissen</h2>
   <div class="notes">
     <p><b>Entfernung:</b> ungefähre Luftlinie ab Kappelrodeck. Auf der Straße ist es oft deutlich weiter, die Fahrzeit zeigt „Route“.</p>
-    <p><b>Winter:</b> Im Nationalpark können Wege gesperrt sein. Aktuelle Sperrungen stehen auf <a href="https://www.nationalpark-schwarzwald.de" target="_blank" rel="noopener">nationalpark-schwarzwald.de</a>.</p>
-    <p><b>Angaben:</b> Nennen Quellen verschiedene Längen, steht beides da. Wo nichts zum Kinderwagen steht, war keine Angabe zu finden.</p>
-    <p><b>Zu lang für die Liste:</b> Kappelrodecker Hexensteig (17,9&nbsp;km), Mühlenweg Seebach (9,3&nbsp;km) und LEPO-Erlebnispfad Ottenhöfen (8,9&nbsp;km, auch als halbe Strecke machbar).</p>
-    <p><b>Zu weit weg:</b> der Wichtelpfad im Auerhahnwald am Feldberg, rund 80&nbsp;km entfernt.</p>
+    <p data-mode="wandern"><b>Winter:</b> Im Nationalpark können Wege gesperrt sein. Aktuelle Sperrungen stehen auf <a href="https://www.nationalpark-schwarzwald.de" target="_blank" rel="noopener">nationalpark-schwarzwald.de</a>.</p>
+    <p data-mode="wandern"><b>Angaben:</b> Nennen Quellen verschiedene Längen, steht beides da. Wo nichts zum Kinderwagen steht, war keine Angabe zu finden.</p>
+    <p data-mode="wandern"><b>Zu lang für die Liste:</b> Kappelrodecker Hexensteig (17,9&nbsp;km), Mühlenweg Seebach (9,3&nbsp;km) und LEPO-Erlebnispfad Ottenhöfen (8,9&nbsp;km, auch als halbe Strecke machbar).</p>
+    <p data-mode="wandern"><b>Zu weit weg:</b> der Wichtelpfad im Auerhahnwald am Feldberg, rund 80&nbsp;km entfernt.</p>
+    <p data-mode="ausfluege"><b>Öffnungszeiten:</b> Sie ändern sich, besonders an Feiertagen und im Winter. Vor der Fahrt kurz unter „Infos“ oder beim Betreiber nachsehen.</p>
+    <p data-mode="ausfluege"><b>Drinnen und draußen:</b> Ziele, die beides bieten, erscheinen in beiden Filtern.</p>
   </div>
   <footer>Stand: 1. Januar 2027. Die Quelle steht bei jedem Weg unter „Infos“.</footer>
 </main>
@@ -142,30 +153,90 @@ const T=[
 [45,'Zauberwald','Nagold',2.1,'2,1 km','45 Min.',60,'','Leichte Runde, auch als GeoTour „Zwischen Meer und Wüste“ geführt.',P+'zauberwald-nagold.html','Nagold'],
 [46,'Bacherlebnispfad','Nagold-Iselshausen',0.7,'0,7 km','35 Min.',11,'','Kurz, flach und am Wasser.',A,'Iselshausen Nagold'],
 [48,'Holzfigurenpfad','Calw, Stadtwald',3.2,'3,2 km','50 Min.',70,'','Leichter Waldweg mit Holzfiguren.',A,'Calw']];
+// Ausflüge: Entfernung, Name, Ort, Art, drinnen/draußen/beides, Öffnung, Text, Link, Ziel
+const D=S+'attraktionen/',R=S+'redirect/article/';
+const E=[
+[0,'Achertalbahn','Kappelrodeck, Achern und Ottenhöfen','Bahnfahrt','beides','fast stündlich, Dampfzüge nur an einzelnen Terminen','Kleine Bahnfahrt durchs Achertal, direkt ab Kappelrodeck. An ausgewählten Tagen fährt der historische Dampfzug.',P+'ausflugsziel-achertalbahn-historische-dampfzuege.html','Bahnhof Kappelrodeck'],
+[5,'Sensen- und Heimatmuseum','Achern','Museum','drinnen','vorher anfragen: 07841 6749840','Kleines Heimatmuseum rund um die Sense, eher für Schulkinder.','https://11880.com/B39116904','Berliner Str. 31, Achern'],
+[7,'Heimat- und Grimmelshausenmuseum','Oberkirch','Museum','drinnen','vorher nachsehen','Stadtgeschichte und der Dichter des „Simplicissimus“. Eher für ältere Kinder.','https://maps.adac.de/poi/heimat-und-grimmelshausenmuseum-oberkirch','Heimat- und Grimmelshausenmuseum Oberkirch'],
+[8,'Simplicissimus-Haus','Renchen','Museum','drinnen','sonntags 15 bis 18 Uhr','Bilder zum Schelm Simplicissimus, von alten Meistern bis heute. Eher für ältere Kinder.',P+'ausflugsziel-simplicissimus-haus-renchen.html','Hauptstraße 59, Renchen'],
+[8,'Nationalparkzentrum Ruhestein','Schwarzwaldhochstraße','Naturausstellung','beides','Di bis So ab 10 Uhr, November bis April bis 17 Uhr, sonst bis 18 Uhr','Mitmach-Ausstellung zum wilden Wald, in der ihr auf Sandkorngröße schrumpft. Draußen führt die Brücke der Wildnis zum schiefen Aussichtsturm.','https://www.nationalpark-schwarzwald.de','Nationalparkzentrum Ruhestein'],
+[11,'Freizeitzentrum Mehliskopf','Schwarzwaldhochstraße','Freizeitpark','draußen','je nach Wetter, tagesaktuell auf mehliskopf.de','Bobbahn, Klettergarten und Wasserspielplatz. Bei Schnee laufen die Skilifte.',P+'ausflugsziel-freizeitzentrum-mehliskopf.html','Mehliskopf Schwarzwaldhochstraße'],
+[19,'Museum im Ritterhaus','Offenburg','Museum','drinnen','vorher nachsehen','Im Dachgeschoss steht ein großer Ahorn mit den Tieren der Ortenau, dazu Stationen zum Anfassen. Eintritt bis 21 Jahre frei.','https://museum-offenburg.de/besuch-planen/preise/','Museum im Ritterhaus Offenburg'],
+[19,'Freizeitbad Stegermatt','Offenburg','Schwimmbad','beides','ganzjährig, Außenbereich im Sommer','Becken und Rutschen. Die Rutschen sind für Schwimmer ab 7 Jahren, Jüngere nur mit Eltern.','https://freizeitbad-stegermatt.de/de/informationen/','Freizeitbad Stegermatt Offenburg'],
+[19,'Strandbad Gifiz','Offenburg','Badesee','draußen','nur in der Badesaison','Sandstrand, lange Wasserrutsche und Erlebnisspielplatz am See.','https://www.strandbad-gifiz.de/de/erlebniswelt/','Strandbad Gifiz Offenburg'],
+[19,'Schloss Ortenberg','Ortenberg','Burg','draußen','April bis Oktober, 9 bis 18 Uhr','Türme, Mauern und Aussicht über das Kinzigtal. Das Hauptgebäude ist Jugendherberge und nicht zugänglich.','https://ortenberg.de/de/Freizeit-Tipps.php','Schloss Ortenberg Ortenau'],
+[21,'Stadtmuseum Baden-Baden','Baden-Baden','Museum','drinnen','Di bis So 11 bis 18 Uhr','Römische Funde und die Geschichte der Kurstadt. Kinder bis 6 Jahre frei.','https://www.baden-baden.de/stadtmuseum','Stadtmuseum Baden-Baden'],
+[21,'Museum Frieder Burda','Baden-Baden','Museum','drinnen','Di bis So 10 bis 18 Uhr','Moderne Kunst in wechselnden Ausstellungen, im hellen Bau an der Lichtentaler Allee.','https://www.museum-frieder-burda.de','Museum Frieder Burda Baden-Baden'],
+[21,'Bertholdbad','Baden-Baden','Schwimmbad','beides','Hallenbad montags zu, Außenbecken im Sommer','Hallenbad mit Nichtschwimmerbereich. Im Sommer mit Planschbecken und Kinderlokomotive.','https://www.stadtwerke-baden-baden.de/de/mobilitaet-freizeit/schwimmbaeder/bertholdbad.php','Bertholdbad Baden-Baden'],
+[22,'Puppenmuseum','Nordrach','Museum','drinnen','vorher nachsehen','Mehr als 1500 Puppen und Teddys in 31 Themenvitrinen.',P+'ausflugsziel-nordracher-puppenmuseum.html','Puppenmuseum Nordrach'],
+[23,'Merkurbergbahn','Baden-Baden','Bergbahn','draußen','Betrieb vorher nachsehen','Mit der Standseilbahn auf den Hausberg. Oben warten Spielplatz und Aussicht, oft starten Gleitschirme.','https://www.stadtwerke-baden-baden.de/de/mobilitaet-freizeit/merkurbahn/index.php','Merkur Talstation Baden-Baden'],
+[23,'Wildgehege im Stadtwald','Baden-Baden','Tiere','draußen','kostenlos','Hirsche, Mufflons und Wildschweine an einem Rundweg von etwa 4,5 km. Start an der Merkur-Talstation.',D+'wildgehege-im-stadtwald-804d1fdbf3','Merkur Talstation Baden-Baden'],
+[23,'Altes Schloss Hohenbaden','Baden-Baden','Burg','draußen','tagsüber frei zugänglich','Große Burgruine mit Treppen, Mauern und Ausblicken. Bei Eis und Schnee können Teile gesperrt sein.','https://www.altes-schlosshohenbaden.de/besuchsinformation/oeffnungszeiten','Altes Schloss Hohenbaden'],
+[25,'Le Vaisseau','Straßburg','Mitmachmuseum','beides','vorher nachsehen','Wissenschaft zum Anfassen und Ausprobieren, eigens für Kinder, mit Garten.','https://levaisseau.com','Le Vaisseau Strasbourg'],
+[26,'Zoologisches Museum','Straßburg','Museum','drinnen','montags zu','2025 neu eröffnet, mit Tierpräparaten, Filmen und Taststationen. Alle Texte auch auf Deutsch.','https://www.strasbourg.eu/web/musees/musee-zoologique','29 boulevard de la Victoire, Strasbourg'],
+[26,'Experimenta','Freudenstadt','Mitmachmuseum','drinnen','ganzjährig, Zeiten vorher nachsehen','Phänomene aus Alltag und Wissenschaft in einem Kinder- und Familienmuseum.',D+'freudenstadt-experimenta-98759dc01e','Musbacher Str. 5, Freudenstadt'],
+[27,'Wolf- und Bärenpark','Bad Rippoldsau-Schapbach','Tiere','draußen','vorher nachsehen','Gerettete Bären, Wölfe und Luchse in großen, naturnahen Gehegen.',P+'ausflugsziel-wolf-und-baerenpark-schwarzwald.html','Alternativer Wolf- und Bärenpark Schwarzwald'],
+[28,'Schloss Favorite','Rastatt-Förch','Schloss','beides','Innenräume nur mit Führung, Saisonzeiten','Verspieltes Porzellanschloss mit großem Park. An einzelnen Terminen gibt es Kinderführungen.','https://www.schloss-favorite-rastatt.de','Schloss Favorite Rastatt'],
+[29,'Unimog-Museum','Gaggenau','Museum','beides','Di bis So 10 bis 17 Uhr','Unimogs aus vielen Jahrzehnten, drinnen eine Spielecke, draußen Spielplatz und Fahrparcours.',P+'ausflugsziel-unimog-museum-gaggenau.html','Unimog-Museum Gaggenau'],
+[30,'Besucherbergwerk Grube Wenzel','Oberwolfach','Bergwerk','drinnen','nur mit Führung, Termine vorher nachsehen','Mit Helm, Stirnlampe und Stiefeln rund 1,5 Stunden durch die alte Silbergrube.',P+'ausflugsziel-besucherbergwerk-grube-wenzel.html','Frohnbach 19, Oberwolfach'],
+[30,'Museum für Mineralien und Mathematik','Oberwolfach','Museum','drinnen','vorher nachsehen','Kristalle aus den Gruben der Region und Mathematik. Passt gut zur Grube Wenzel.','https://www.mima.museum','MiMa Oberwolfach'],
+[31,'Barfußpark','Dornstetten-Hallwangen','Erlebnispark','draußen','vor allem in der warmen Jahreszeit','2,4 km barfuß über Gras, Waldboden und durch kleine Bäche.','https://www.hotel-langenwaldsee.de/de/schwarzwald/ausflugsziele','Barfußpark Dornstetten-Hallwangen'],
+[31,'Residenzschloss Rastatt','Rastatt','Schloss und Museum','drinnen','Prunkräume nur mit Führung','Barockschloss mit Wehrgeschichtlichem Museum. Eher für Schulkinder.','https://www.familienurlaub-info.com/staedtereise-mit-kindern/rastatt-mit-kindern/','Residenzschloss Rastatt'],
+[31,'Riedmuseum','Rastatt-Ottersdorf','Museum','drinnen','März bis Oktober','Museum zum Leben im Ried am Rhein, mit eigenem Kinderprogramm.','https://rastatt.de/riedmuseum-for-children','Riedmuseum Rastatt Ottersdorf'],
+[33,'Stadtpark Lahr','Lahr','Tiere','draußen','vorher nachsehen','Totenkopfäffchen, Erdmännchen und Vögel zwischen uralten Bäumen.','https://www.lahr.de/details.110797.htm','Stadtpark Lahr'],
+[33,'Dorotheenhütte','Wolfach','Glashütte und Museum','drinnen','vorher nachsehen','Glasbläsern bei der Arbeit zusehen. Dazu Glasmuseum und Weihnachtsdorf.','https://maps.adac.de/ort/oberwolfach-baden-wuerttemberg','Dorotheenhütte Wolfach'],
+[35,'Mineralienhalde Grube Clara','Wolfach-Kirnbach','Erlebnis','draußen','April bis Oktober, Mo bis Sa, im Juli und August auch So','Selbst Steine klopfen und Kristalle finden. Für Kinder gibt es Goldwaschen.',D+'mineralienhalde-grube-clara-wolfach-cbf9d59d09','Kirnbacher Straße 3, Wolfach'],
+[35,'Schwarzwälder Trachtenmuseum','Haslach im Kinzigtal','Museum','drinnen','im Januar nur nach Anmeldung','Bunte Trachten und Bollenhüte im alten Kapuzinerkloster.',D+'schwarzwaelder-trachtenmuseum-haslach-494b1a2f4d','Klosterstr. 1, Haslach im Kinzigtal'],
+[35,'Baumwipfelpfad','Bad Wildbad','Erlebnispfad','draußen','fast ganzjährig, Zeiten je nach Jahreszeit','Hoch durch die Baumkronen zum Aussichtsturm, hinunter geht es per Rutsche. Im Winter mit Lichtern.',P+'ausflugsziel-baumwipfelpfad-schwarzwald.html','Baumwipfelpfad Schwarzwald Bad Wildbad'],
+[35,'Hängebrücke Wildline','Bad Wildbad','Hängebrücke','draußen','vorher nachsehen','380 m lang und bis zu 60 m hoch. Für schwindelfreie Familien, gleich beim Baumwipfelpfad.','https://regional.bahn.de/regionen/baden-wuerttemberg/ausflugstipps/kultur/wildline-bad-wildbad','Wildline Bad Wildbad'],
+[36,'Freilichtmuseum Vogtsbauernhof','Gutach','Museum','beides','Saison etwa Ende März bis Anfang November','Alte Schwarzwaldhöfe mit Mühlen, Wasserspielplatz und Werkstatt für Kinder. Im Winter geschlossen.',P+'ausflugsziel-freilichtmuseum-vogtsbauernhoefe.html','Freilichtmuseum Vogtsbauernhof Gutach'],
+[36,'Sommerrodelbahn','Gutach','Rodelbahn','draußen','je nach Wetter, vorher nachsehen','Knapp 1 km Abfahrt mit zwei Kreiseln, direkt neben dem Vogtsbauernhof.','https://www.sommerrodelbahn-gutach.de','Sommerrodelbahn Gutach'],
+[43,'Funny-World','Kappel-Grafenhausen','Freizeitpark','beides','Saison vorher nachsehen','Kleiner Freizeitpark für Kinder von 2 bis 12 Jahren, mit Indoor-Spielhalle.',P+'ausflugsziel-familienfreizeitpark-funny-world.html','Funny-World Kappel-Grafenhausen'],
+[46,'Europa-Park','Rust','Freizeitpark','draußen','Winter bis 9. Januar 2027, dann wieder ab 7. März','Großer Freizeitpark mit Achterbahnen, Shows und vielem für kleine Kinder. Die Sommersaison beginnt am 20. März.','https://www.europapark.de/de/freizeitpark/infos/planen-sie-ihren-besuch/europa-park-oeffnungszeiten-saisons','Europa-Park Rust'],
+[46,'Rulantica','Rust','Wasserwelt','drinnen','fast ganzjährig, täglich 9:30 bis 22 Uhr','Große Wasserwelt des Europa-Parks mit Rutschen und Becken für jedes Alter.','https://www.europapark.de/de/rulantica','Rulantica Rust']];
 const GROUPS=[[10,'Gleich um die Ecke'],[20,'Kurzer Ausflug'],[30,'Halbtagsausflug'],[50,'Tagesausflug']];
 const STROLLER={ja:'Kinderwagen geeignet',teilweise:'Kinderwagen teilweise',nein:'nicht für Kinderwagen'};
 const $=id=>document.getElementById(id);
 const nb=s=>s.replace(/(\d) (km|m|Min|Std)\b/g,'$1\u00a0$2');
 const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'&&!Array.isArray(v)?v:d;}catch(e){return d;}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){/* Speicher gesperrt */}};
-const done=read('wanderwege-gelaufen',{}),prefs={radius:50,short:false,stroller:false,open:false,...read('wanderwege-prefs',{})};
+const DONE={wandern:read('wanderwege-gelaufen',{}),ausfluege:read('wanderwege-besucht',{})},prefs={radius:50,short:false,stroller:false,open:false,where:'',museum:false,unseen:false,...read('wanderwege-prefs',{})};
 if(!GROUPS.some(g=>g[0]===prefs.radius))prefs.radius=50;
+if(!['','drinnen','draußen'].includes(prefs.where))prefs.where='';
+let mode='wandern';
 
+// Beide Listen auf dieselbe Kartenform bringen
+function parts(t){
+  if(mode==='wandern'){
+    const [dist,name,place,,main,time,climb,stroller,text,link,goal]=t;
+    return {dist,name,place,main,facts:[time,climb!=null&&climb+' m Anstieg',STROLLER[stroller]],text,link,goal,mark:'gelaufen'};
+  }
+  const [dist,name,place,kind,where,open,text,link,goal]=t;
+  return {dist,name,place,main:kind,facts:[where==='beides'?'drinnen und draußen':where,open],text,link,goal,mark:'besucht'};
+}
 function card(t){
-  const [dist,name,place,,length,time,climb,stroller,text,link,goal]=t;
-  const facts=[time,climb!=null&&climb+' m Anstieg',STROLLER[stroller]].filter(Boolean).map(f=>' · '+f).join('');
+  const {dist,name,place,main,facts:list,text,link,goal,mark}=parts(t),on=!!DONE[mode][name];
+  const facts=list.filter(Boolean).map(f=>' · '+f).join('');
   return `<article class="way"><div class="top"><div><h3>${name}</h3><p class="place">${place} · ${dist?dist+'\u00a0km entfernt':'im Ort'}</p></div>
-    <button class="check" data-name="${name}" aria-pressed="${!!done[name]}" aria-label="${name}: gelaufen" title="Gelaufen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></button></div>
-    <p class="text">${nb(text)}</p><p class="facts"><b>${nb(length)}</b>${nb(facts)}</p>
+    <button class="check" data-name="${name}" aria-pressed="${on}" aria-label="${name}: ${mark}" title="${mark[0].toUpperCase()+mark.slice(1)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></button></div>
+    <p class="text">${nb(text)}</p><p class="facts"><b>${nb(main)}</b>${nb(facts)}</p>
     <div class="go"><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Kappelrodeck&amp;destination=${encodeURIComponent(goal)}" target="_blank" rel="noopener" aria-label="Route: ${name}">Route</a><a href="${encodeURI(link)}" target="_blank" rel="noopener" aria-label="Infos: ${name}">Infos</a></div></article>`;
 }
 function render(){
   const q=$('q').value.trim().toLowerCase();
-  const hits=T.filter(t=>t[0]<=prefs.radius&&(!prefs.short||t[3]&&t[3]<=2)&&(!prefs.stroller||t[7]==='ja'||t[7]==='teilweise')
-    &&(!prefs.open||!done[t[1]])&&`${t[1]} ${t[2]} ${t[8]}`.toLowerCase().includes(q));
+  const near=t=>t[0]<=prefs.radius&&t.join(' ').replace(/https?:\S+/g,'').toLowerCase().includes(q),done=DONE[mode];
+  const hits=mode==='wandern'
+    ?T.filter(t=>near(t)&&(!prefs.short||t[3]&&t[3]<=2)&&(!prefs.stroller||t[7]==='ja'||t[7]==='teilweise')&&(!prefs.open||!done[t[1]]))
+    :E.filter(t=>near(t)&&(!prefs.where||t[4]===prefs.where||t[4]==='beides')&&(!prefs.museum||/museum/i.test(t[3]))&&(!prefs.unseen||!done[t[1]]));
+  for(const e of document.querySelectorAll('[data-mode]'))e.hidden=e.dataset.mode!==mode;
+  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===mode);
   for(const b of $('seg').children)b.setAttribute('aria-pressed',+b.dataset.v===prefs.radius);
+  for(const b of $('where').children)b.setAttribute('aria-pressed',b.dataset.v===prefs.where);
   for(const b of $('pills').children)b.setAttribute('aria-pressed',!!prefs[b.dataset.k]);
-  $('count').textContent=!hits.length?'Kein Weg passt. Nimm einen Filter heraus.':hits.length===1?'1 Weg':hits.length+' Wege';
+  $('q').placeholder=mode==='wandern'?'Hexe, Räuber, Wasser …':'Tiere, Schwimmbad, Burg …';
+  const [one,many]=mode==='wandern'?['Weg','Wege bis 5\u00a0km']:['Ausflugsziel','Ausflugsziele'];
+  $('count').textContent=!hits.length?'Nichts gefunden. Nimm einen Filter heraus.':hits.length+' '+(hits.length===1?one:many);
   let from=-1;
   $('list').innerHTML=GROUPS.map(([to,title])=>{
     const part=hits.filter(t=>t[0]>from&&t[0]<=to);from=to;
@@ -174,14 +245,32 @@ function render(){
 }
 $('q').addEventListener('input',render);
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prefs.radius=+b.dataset.v;write('wanderwege-prefs',prefs);render();}});
+$('where').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prefs.where=b.dataset.v;write('wanderwege-prefs',prefs);render();}});
 $('pills').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prefs[b.dataset.k]=!prefs[b.dataset.k];write('wanderwege-prefs',prefs);render();}});
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('.check');if(!b)return;
-  const n=b.dataset.name;
+  const n=b.dataset.name,done=DONE[mode];
   if(done[n])delete done[n];else done[n]=true;
-  b.setAttribute('aria-pressed',!!done[n]);write('wanderwege-gelaufen',done);
+  b.setAttribute('aria-pressed',!!done[n]);write(mode==='wandern'?'wanderwege-gelaufen':'wanderwege-besucht',done);
 });
-render();
+
+// ---------- Verlauf und Adressen: „Wandern“ ist die Startansicht, „Ausflüge“ liegt eine Ebene darüber ----------
+const HASH='#/ausfluege',home=location.pathname+location.search;
+function show(){mode=history.state&&history.state.view==='ausfluege'?'ausfluege':'wandern';render();}
+$('mode').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.dataset.v===mode)return;
+  $('q').value='';
+  if(mode==='ausfluege')history.back();
+  else{history.pushState({view:'ausfluege'},'',HASH);show();}
+});
+function start(){ // ohne Zustand geöffnet: Startansicht darunterlegen
+  const deep=location.hash===HASH;
+  history.replaceState({view:'wandern'},'',home);
+  if(deep)history.pushState({view:'ausfluege'},'',HASH);
+}
+addEventListener('popstate',()=>{if(!history.state)start();show();});
+if(!history.state)start();
+show();
 </script>
 </body>
 </html>
