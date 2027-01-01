@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Kinderwanderwege</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%BE%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,system-ui,sans-serif;
+  --bg:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--muted:#6e6e73;--fill:rgba(118,118,128,.12);--thumb:#fff;
+  --accent:#0071e3;--accent-soft:rgba(0,113,227,.1);--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--fill:rgba(118,118,128,.24);--thumb:#636366;
+  --accent:#0a84ff;--accent-soft:rgba(10,132,255,.18);--shadow:none;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:16px/1.47 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;margin:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg{display:block;flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:880px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 40px) calc(env(safe-area-inset-left) + 16px)}
+h1{margin:0 4px;font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
+.sub{margin:4px 4px 0;color:var(--muted)}
+
+/* ---------- Suche und Filter ---------- */
+.search{display:block;position:relative;margin:18px 0 12px}
+.search svg{position:absolute;left:12px;top:11px;color:var(--muted)}
+.search input{width:100%;height:44px;padding:0 12px 0 42px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);font:17px var(--font);-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--muted);opacity:1}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:2px;border-radius:12px;background:var(--fill)}
+.seg button{height:44px;border-radius:10px;font-size:15px;font-weight:500}
+.seg [aria-pressed=true]{background:var(--thumb);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pills button{height:44px;padding:0 16px;border-radius:999px;background:var(--fill);font-size:15px;font-weight:500}
+.pills [aria-pressed=true]{background:var(--accent);color:#fff}
+.seg button:active,.pills button:active,.go a:active,.check:active{opacity:.6}
+#count{margin:16px 4px 0;font-size:15px;color:var(--muted)}
+
+/* ---------- Karten ---------- */
+h2{margin:24px 4px 10px;font-size:20px;font-weight:600;letter-spacing:-.2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.way{display:flex;flex-direction:column;padding:16px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.top{display:flex;align-items:flex-start;gap:8px}
+.top div{flex:1;min-width:0}
+h3{margin:0;font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.2px;overflow-wrap:break-word}
+.place,.facts{margin:2px 0 0;font-size:15px;color:var(--muted)}
+.check{width:44px;height:44px;margin:-8px -8px 0 0;display:grid;place-items:center;border-radius:50%;color:var(--muted);flex:none}
+.check svg{width:26px;height:26px;stroke-width:1.6}
+.check path{opacity:0}
+.check[aria-pressed=true]{color:var(--accent)}
+.check[aria-pressed=true] circle{fill:var(--accent)}
+.check[aria-pressed=true] path{opacity:1;stroke:#fff;stroke-width:2}
+.text{margin:10px 0 0}
+.facts{margin-top:8px}
+.facts b{color:var(--ink);font-weight:600}
+.go{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.go a{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:15px;font-weight:600;text-decoration:none}
+
+.notes{margin-top:12px;padding:4px 16px 16px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);font-size:15px}
+.notes p{margin:12px 0 0}
+.notes a{color:var(--accent);text-decoration:none}
+footer{margin:32px 4px 0;font-size:13px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kinderwanderwege</h1>
+  <p class="sub">Rund um Kappelrodeck, bis 5&nbsp;km lang, von nah nach fern</p>
+
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
+    <input id="q" type="search" placeholder="Hexe, Räuber, Wasser …" aria-label="Wege suchen" autocomplete="off"></label>
+  <div class="seg" id="seg" role="group" aria-label="Umkreis">
+    <button data-v="10">10&nbsp;km</button><button data-v="20">20&nbsp;km</button><button data-v="30">30&nbsp;km</button><button data-v="50">50&nbsp;km</button>
+  </div>
+  <div class="pills" id="pills" role="group" aria-label="Filter">
+    <button data-k="short">Weg bis 2&nbsp;km</button><button data-k="stroller">Kinderwagen</button><button data-k="open">Noch nicht gelaufen</button>
+  </div>
+  <p id="count" role="status"></p>
+  <div id="list"></div>
+
+  <h2>Gut zu wissen</h2>
+  <div class="notes">
+    <p><b>Entfernung:</b> ungefähre Luftlinie ab Kappelrodeck. Auf der Straße ist es oft deutlich weiter, die Fahrzeit zeigt „Route“.</p>
+    <p><b>Winter:</b> Im Nationalpark können Wege gesperrt sein. Aktuelle Sperrungen stehen auf <a href="https://www.nationalpark-schwarzwald.de" target="_blank" rel="noopener">nationalpark-schwarzwald.de</a>.</p>
+    <p><b>Angaben:</b> Nennen Quellen verschiedene Längen, steht beides da. Wo nichts zum Kinderwagen steht, war keine Angabe zu finden.</p>
+    <p><b>Zu lang für die Liste:</b> Kappelrodecker Hexensteig (17,9&nbsp;km), Mühlenweg Seebach (9,3&nbsp;km) und LEPO-Erlebnispfad Ottenhöfen (8,9&nbsp;km, auch als halbe Strecke machbar).</p>
+    <p><b>Zu weit weg:</b> der Wichtelpfad im Auerhahnwald am Feldberg, rund 80&nbsp;km entfernt.</p>
+  </div>
+  <footer>Stand: 1. Januar 2027. Die Quelle steht bei jedem Weg unter „Infos“.</footer>
+</main>
+
+<script>
+'use strict';
+const P='https://www.schwarzwaldportal.com/',S='https://www.schwarzwald-tourismus.info/',A=S+'erleben/wandern/wandern-mit-kindern/annis-abenteuer-touren/alle-annis-abenteuer-touren';
+// Entfernung, Name, Ort, km, Längentext, Dauer, Höhenmeter, Kinderwagen (ja/teilweise/nein/''), Text, Link, Ziel
+const T=[
+[0,'Verhexte Dasensteinrunde','Kappelrodeck',2.3,'2,2–2,3 km','50–90 Min.',93,'ja','Auf den Spuren der Hex vom Dasenstein, mit kurzen Filmen an drei WLAN-Stationen. Am Felsen wartet ein Picknickplatz. Die Tourist-Info verleiht kostenlos einen Entdeckerrucksack.',P+'_sagenwanderweg-hex-von-dasenstein.html','Schützenhaus Kappelrodeck'],
+[3,'Gaishöll-Wasserfälle','Sasbachwalden',null,'Länge nicht angegeben','',null,'nein','Schmale Schlucht mit 13 Brückchen und gut 200 Stufen. Kein Themenpfad, aber ein Abenteuer. Auf nassen Stufen kleine Kinder an die Hand nehmen.','https://www.ich-geh-wandern.de/gaishöll-wasserfälle-und-straubenhöfmühle-bei-sasbachwalden','Gaishöll Wasserfälle Sasbachwalden'],
+[4,'Willis Wildtierpfad','Achern-Mösbach',4.4,'4,4 km','2–2,5 Std.',56,'ja','Zehn Mitmachstationen zu Feldmaus, Reh und Bussard. Mit dem Flyer vor Ort suchen die Kinder ein Lösungswort. Start am Hofladen Weber’s Hofglück.',S+'touren/achern-willis-wildtierpfad-2030b6833e','Renchtalstr. 1a, Achern-Mösbach'],
+[6,'Rund um den Mummelsee','Seebach',0.8,'0,8 km','kurz',null,'ja','Barrierefreier Rundweg um den Bergsee mit Kunstwerken am Ufer. Tretboote und Gastronomie gibt es am See.','https://www.ich-geh-wandern.de/mummelsee-hornisgrindepfad-bei-seebach-schwarzwaelder-geniesserpfade','Mummelsee Seebach'],
+[8,'Mara Marienkäfer','Lautenbach',2.5,'2,4–2,5 km','35 Min. reine Gehzeit',4,'','Fast ebener Insektenpfad durch den Ort, vorbei an Bächen, Blühflächen und Spielplätzen. Start am Bahnhof.','https://www.renchtal-tourismus.de/files/Renchtal_Tourismus/Broschueren/RTG_Erlebnispfad_Mara_Marienkaefer_Flyer_komprimiert.pdf','Bahnhof Lautenbach (Baden)'],
+[8,'Sagenrundweg Allerheiligen','Oppenau',3.8,'3,8 km','1–1,5 Std.',135,'nein','Über mehr als 250 Stufen an den Wasserfällen hinauf zur Klosterruine. Anstrengender als die Themenpfade, eher für trittsichere Kinder.','https://www.ich-geh-wandern.de/ortenauer-sagenrundweg-allerheiligen','Allerheiligen Wasserfälle Oppenau'],
+[9,'Walderlebnispfad Kappelwindeck','Bühl',3,'3 km','1 Std.',114,'teilweise','Tierspuren, Waldarbeit und das Leben im Waldboden. Start an der Burg Windeck. Das Verbindungsstück zum Jägerwegbrunnen geht nicht mit Kinderwagen.',S+'touren/walderlebnispfad-in-buehl-kappelwindeck-8b0c140042','Burg Windeck Bühl'],
+[12,'Luchspfad','Plättig / Bühlerhöhe',4.6,'4–4,6 km','mit Stationen bis 3 Std.',45,'nein','Rund 20 Stationen zum Schleichen, Lauschen und Spähen wie ein Luchs, auf schmalem Pfad durch den Nationalpark.',P+'luchspfad-im-nationalpark-schwarzwald.html','Parkplatz Plättig Schwarzwaldhochstraße'],
+[12,'Wildnispfad','Plättig / Bühlerhöhe',4.5,'2,5–4,5 km je nach Quelle','1–3 Std.',75,'nein','Über und unter umgestürzten Stämmen hindurch. Für etwas größere, trittsichere Kinder, nicht bei Nässe.',S+'touren/erlebnispfad-wildnispfad-c4520512ab','Parkplatz Plättig Schwarzwaldhochstraße'],
+[13,'Lotharpfad','Schwarzwaldhochstraße B 500',0.9,'0,8–0,9 km','30–60 Min.',17,'','Kurzer Bohlenweg durch die Sturmfläche, die Orkan Lothar 1999 hinterlassen hat.',S+'touren/erlebnispfad-lotharpfad-c65adec149','Lotharpfad Baiersbronn'],
+[13,'Rosi Rotkehlchen','Oppenau',3.5,'3,3–3,5 km','2–3 Std.',132,'nein','Vogelpfad mit Riesennest, Spielplatz und Rätseltafeln. Start am Rathaus.',S+'touren/rosi-rotkehlchen-kinderpfad-81ef8f388e','Rathausplatz 1, Oppenau'],
+[18,'Pirschpfad','Bad Griesbach',1,'1 km','30 Min.',48,'','Kleine Runde rund um die Waldbewohner.',P+'pirschpfad-bad-griesbach.html','Bad Griesbach Bad Peterstal-Griesbach'],
+[19,'Räuberwegle','Freudenstadt-Kniebis',1.5,'1,5 km','25 Min. reine Gehzeit',19,'','Kurzer, fast ebener Weg mit Räuber Feuerstein.',A,'Freudenstadt-Kniebis'],
+[19,'Feuerwehrwegle','Freudenstadt-Kniebis',0.7,'0,6–0,7 km','kurz',21,'','Mini-Runde mit kleinem Barfußweg und Wassertretstellen. Gut mit dem Räuberwegle zu verbinden.',A,'Freudenstadt-Kniebis'],
+[19,'Märchen-Schatzsuche','Bad Peterstal-Griesbach',1,'1 km','45 Min.',15,'','Kurze, flache Schatzsuche zum Thema Märchen.',A,'Bad Peterstal'],
+[19,'Panoramawegle','Bad Peterstal-Griesbach',4.1,'4,1 km','1,5 Std.',214,'','Aussichtsweg mit spürbarem Anstieg, eher für ausdauernde Kinder.',A,'Bad Peterstal'],
+[20,'Glücksweg','Forbach-Bermersbach',3.7,'3,7 km','1 Std. 20 reine Gehzeit',144,'teilweise','Ein kleiner Salamander zeigt am Bach entlang, was Glück ist. Ab etwa 4 Jahren. Mit Kinderwagen machbar, eine Trage ist bequemer.',P+'der-gluecksweg-im-murgtal.html','Rathaus Bermersbach Forbach'],
+[21,'Holzweg','Baiersbronn',2.2,'2,2 km','2,5 Std. mit Stationen',82,'','Erlebnispfad rund ums Holz.',P+'baiersbronner-holzweg.html','Baiersbronn'],
+[24,'Kleiner Räuber-Hotzenplotz-Pfad','Gengenbach-Strohbach',3.6,'3,6 km','1 Std. 20',197,'nein','Quiz, Zapfenzielwerfen, Weitsprung, Ausguck und Spielplatz. Für Kindergarten- und Grundschulkinder. Steil und schmal.',P+'rauber-hotzenplotz-pfad-gegenbach.html','Strohbach Gengenbach'],
+[24,'Großer Räuber-Hotzenplotz-Pfad','Gengenbach-Strohbach',4.1,'4,1 km','1,5 Std.',182,'','Die längere Räuberrunde, mit viel Wissen über Wald und Flur.',P+'grosser-rauberpfad-rauber-hotzenplotz-pfad-gegenbach.html','Strohbach Gengenbach'],
+[24,'Kinderwagentour Friedrichstal','Baiersbronn-Friedrichstal',2.6,'2,6 km','45 Min.',52,'ja','Leichte Runde, eigens für Kinderwagen ausgewiesen.',A,'Friedrichstal Baiersbronn'],
+[24,'Hademar Waldwichtel','Oberharmersbach',2.3,'2–2,3 km','1 Std. 20',90,'','Der nächste echte Wichtelpfad: Wichtel Hademar zeigt an Erlebnisstationen sein Zuhause im Wald.',P+'_hademar-waldwichtel.html','Oberharmersbach'],
+[27,'Auerhahnsteig','Kaltenbronn',2.4,'2,4 km','1,5 Std.',102,'','Sieben Stationen rund um den Auerhahn.',P+'der-auerhahnsteig-am-kaltenbronn.html','Kaltenbronn Gernsbach'],
+[27,'Wunderfitzpfad','Hohberg-Diersburg',3.9,'3,9 km','',null,'','Pfad für „Wunderfitze“, also neugierige Kinder.',P+'wunderfitzpfad-hohberg.html','Diersburg Hohberg'],
+[28,'Auen-Wildnispfad','Neuried-Altenheim',2.5,'2–2,5 km','bis 2 Std.',null,'','Froschteiche, Wildwiesen und umgefallene Stämme zum Klettern in der Rheinaue. Nur ohne Hochwasser begehbar, die Pegellatte am Eingang zeigt es an.',P+'auen-wildnispfad.html','Europäisches Forum am Rhein Neuried'],
+[32,'Klima-Wandelpfad','Oberwolfach',3,'3 km','1 Std.',99,'','Lehrpfad für Familien zum Klimawandel.',A,'Oberwolfach'],
+[32,'Annis Schwarzwald Geheimnis','Oberwolfach',3.7,'3,7 km','2,5 Std.',180,'nein','Rätselabenteuer mit kleiner Belohnung am Ende. Leihe und Preis vorher beim Ort erfragen.',S+'touren/annis-schwarzwald-geheimnis-in-oberwolfach-b399deb211','Oberwolfach'],
+[32,'Walderlebnispfad Bernbach','Bad Herrenalb-Bernbach',2.3,'2,3 km','45 Min.',35,'','Leichter Waldpfad mit wenig Steigung.',A,'Bernbach Bad Herrenalb'],
+[34,'Abenteuerpfad','Hausach',2.6,'2,3–2,6 km','1,5 Std.',116,'','Kurzer Abenteuerpfad, als mittelschwer eingestuft.',P+'abenteuerpfad-hausach.html','Hausach'],
+[35,'Walderlebnispfad Bächlewald','Haslach im Kinzigtal',4.6,'4,5–4,6 km','2 Std.',211,'','Längere Waldrunde mit Anstieg, für geübte kleine Wanderer.',P+'walderlebnispfad-haslach.html','Haslach im Kinzigtal'],
+[35,'Märchenweg „Das kalte Herz“','Bad Wildbad, Sommerberg',3,'3 km','1,5 Std.',53,'','Wilhelm Hauffs Schwarzwaldmärchen auf einem leichten Weg.',P+'maerchenweg-in-bad-wildbad.html','Sommerberg Bad Wildbad'],
+[36,'Wasserpfad Sulzbachtal','Lahr-Sulz',4.5,'4,5 km','',null,'','Erlebnispfad zum Thema Wasser.',P+'erlebnis-wasserpfad-sulzbachtal.html','Sulz Lahr'],
+[40,'Waldspielweg','Schuttertal',4.1,'4,1 km','',null,'','Spielweg durch den Wald.',P+'waldspielweg-im-schuttertal.html','Schuttertal'],
+[43,'Hornberger-Schießen-Weg','Hornberg',2.1,'1–2,1 km','1,5 Std.',80,'','Die berühmte Geschichte vom Hornberger Schießen, mit dem kleinen Landsknecht.',P+'der-hornberger-schiessen-weg.html','Hornberg Schwarzwald'],
+[43,'Fledermauspfad','Neubulach',1.2,'1,2 km','25 Min. reine Gehzeit',64,'','Kurzer Themenpfad rund um Fledermäuse, als mittelschwer eingestuft.',A,'Neubulach'],
+[43,'Kilians Erzweg','Neubulach',1.6,'1,6 km','1 Std. 15',null,'','Leichter Themenweg zum Erz. Passt gut zum Fledermauspfad am selben Ort.',A,'Neubulach'],
+[45,'Zauberwald','Nagold',2.1,'2,1 km','45 Min.',60,'','Leichte Runde, auch als GeoTour „Zwischen Meer und Wüste“ geführt.',P+'zauberwald-nagold.html','Nagold'],
+[46,'Bacherlebnispfad','Nagold-Iselshausen',0.7,'0,7 km','35 Min.',11,'','Kurz, flach und am Wasser.',A,'Iselshausen Nagold'],
+[48,'Holzfigurenpfad','Calw, Stadtwald',3.2,'3,2 km','50 Min.',70,'','Leichter Waldweg mit Holzfiguren.',A,'Calw']];
+const GROUPS=[[10,'Gleich um die Ecke'],[20,'Kurzer Ausflug'],[30,'Halbtagsausflug'],[50,'Tagesausflug']];
+const STROLLER={ja:'Kinderwagen geeignet',teilweise:'Kinderwagen teilweise',nein:'nicht für Kinderwagen'};
+const $=id=>document.getElementById(id);
+const nb=s=>s.replace(/(\d) (km|m|Min|Std)\b/g,'$1\u00a0$2');
+const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'&&!Array.isArray(v)?v:d;}catch(e){return d;}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){/* Speicher gesperrt */}};
+const done=read('wanderwege-gelaufen',{}),prefs={radius:50,short:false,stroller:false,open:false,...read('wanderwege-prefs',{})};
+if(!GROUPS.some(g=>g[0]===prefs.radius))prefs.radius=50;
+
+function card(t){
+  const [dist,name,place,,length,time,climb,stroller,text,link,goal]=t;
+  const facts=[time,climb!=null&&climb+' m Anstieg',STROLLER[stroller]].filter(Boolean).map(f=>' · '+f).join('');
+  return `<article class="way"><div class="top"><div><h3>${name}</h3><p class="place">${place} · ${dist?dist+'\u00a0km entfernt':'im Ort'}</p></div>
+    <button class="check" data-name="${name}" aria-pressed="${!!done[name]}" aria-label="${name}: gelaufen" title="Gelaufen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg></button></div>
+    <p class="text">${nb(text)}</p><p class="facts"><b>${nb(length)}</b>${nb(facts)}</p>
+    <div class="go"><a href="https://www.google.com/maps/dir/?api=1&amp;origin=Kappelrodeck&amp;destination=${encodeURIComponent(goal)}" target="_blank" rel="noopener" aria-label="Route: ${name}">Route</a><a href="${encodeURI(link)}" target="_blank" rel="noopener" aria-label="Infos: ${name}">Infos</a></div></article>`;
+}
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  const hits=T.filter(t=>t[0]<=prefs.radius&&(!prefs.short||t[3]&&t[3]<=2)&&(!prefs.stroller||t[7]==='ja'||t[7]==='teilweise')
+    &&(!prefs.open||!done[t[1]])&&`${t[1]} ${t[2]} ${t[8]}`.toLowerCase().includes(q));
+  for(const b of $('seg').children)b.setAttribute('aria-pressed',+b.dataset.v===prefs.radius);
+  for(const b of $('pills').children)b.setAttribute('aria-pressed',!!prefs[b.dataset.k]);
+  $('count').textContent=!hits.length?'Kein Weg passt. Nimm einen Filter heraus.':hits.length===1?'1 Weg':hits.length+' Wege';
+  let from=-1;
+  $('list').innerHTML=GROUPS.map(([to,title])=>{
+    const part=hits.filter(t=>t[0]>from&&t[0]<=to);from=to;
+    return part.length?`<h2>${title}</h2><div class="grid">${part.map(card).join('')}</div>`:'';
+  }).join('');
+}
+$('q').addEventListener('input',render);
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prefs.radius=+b.dataset.v;write('wanderwege-prefs',prefs);render();}});
+$('pills').addEventListener('click',e=>{const b=e.target.closest('button');if(b){prefs[b.dataset.k]=!prefs[b.dataset.k];write('wanderwege-prefs',prefs);render();}});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('.check');if(!b)return;
+  const n=b.dataset.name;
+  if(done[n])delete done[n];else done[n]=true;
+  b.setAttribute('aria-pressed',!!done[n]);write('wanderwege-gelaufen',done);
+});
+render();
+</script>
+</body>
+</html>
