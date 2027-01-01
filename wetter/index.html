@@ -191,6 +191,19 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
 #clkSel .gr div{display:flex;flex-direction:column}
 #clkSel .gr small{font-size:12px;color:var(--mute);font-weight:500}
 .clk .hint{font-size:13px;color:var(--mute);text-align:center;margin-top:2px}
+/* Wetterwarnungen (DWD) */
+.warn{background:var(--card);box-shadow:var(--shadow);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.warn .lab{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;padding:10px 14px 8px;border-bottom:.5px solid var(--hair)}
+.warn details{position:relative;padding:11px 14px 11px 20px;border-top:.5px solid var(--hair)}
+.warn details:first-of-type{border-top:0}
+.warn details::before{content:"";position:absolute;left:8px;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--wc)}
+.warn summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:24px}
+.warn summary::-webkit-details-marker{display:none}
+.warn summary b{font-size:16px;font-weight:600}
+.warn summary span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.warn p{margin:6px 0 0;font-size:15px;line-height:1.4}
+.warn p.in{color:var(--mute);font-size:14px;white-space:pre-line}
+.warn .none{padding:12px 14px;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px}
 #clkTxt{font-size:17px;line-height:1.4;margin:14px 6px 0}
 #clkTxt b{font-weight:600}
 .clk .lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 6px 0;font-size:14px;color:var(--mute)}
@@ -212,8 +225,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #0a84ff;outline-offse
   <p id="clkTxt"></p>
   <div class="lg"><span><i style="background:var(--sun)"></i>Sonne</span><span><i style="background:var(--rain)"></i>Regen</span><span><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14a6 6 0 0 1 12 0M1 14h16M9 2v5M6.5 4.5L9 2l2.5 2.5"/></svg>Sonnenaufgang</span><span><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14a6 6 0 0 1 12 0M1 14h16M9 2v5M6.5 4.5L9 7l2.5-2.5"/></svg>Sonnenuntergang</span><span><i class="ln" style="background:rgba(var(--fg-rgb),.45)"></i>Temperatur</span></div>
   </section>
+  <section class="warn" id="warnUhr" hidden></section>
   </div>
   <div id="tabOv" hidden>
+  <section class="warn" id="warnOv" hidden></section>
   <div class="seg hours" id="hoursSeg" role="group" aria-label="Zeitraum der Diagramme"><button data-v="24">24 Std</button><button data-v="48">48 Std</button><button data-v="72">72 Std</button></div>
   <div class="box" style="--c:#ff9f0a"><div class="lab"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4.6 7V2.2a1.4 1.4 0 0 1 2.8 0V7a2.4 2.4 0 1 1-2.8 0z"/></svg>Temperatur · <span class="hrs">24</span> Std</div><div class="txt" id="tempTxt">–</div><div class="bars temp" id="tempBars"></div><div class="blab" id="tempLab"></div><div class="key"><span>Temperatur in °C</span></div></div>
 
@@ -554,7 +569,7 @@ let cur=null;
 function show(v){for(const id of['list','detail'])$(id).hidden=id!==v;window.scrollTo(0,0);}
 async function openDetail(p,fromHistory){
   if(!fromHistory)go({v:'detail',id:p.id});
-  cur=p;show('detail');setTab(history.state?.tab||'uhr');$('clkName').textContent=p.name;clkSel=null;clkEv=null;$('clock').innerHTML='';$('clkTxt').textContent='';
+  cur=p;show('detail');setTab(history.state?.tab||'uhr');$('clkName').textContent=p.name;clkSel=null;clkEv=null;loadWarnings(p);$('clock').innerHTML='';$('clkTxt').textContent='';
   $('dName').textContent=p.name;$('dTemp').textContent='–';$('dCond').textContent='Lädt …';$('dHL').textContent='';$('hL').innerHTML='';$('hR').innerHTML='';
   try{renderDetail(await getWx(p));}catch(e){$('dCond').textContent='Vorhersage nicht verfügbar';}
 }
@@ -565,7 +580,7 @@ let lastAuto=Date.now();
 function autoRefresh(){
   if(document.visibilityState!=='visible'||Date.now()-lastAuto<15*60000)return;
   lastAuto=Date.now();
-  if(!$('detail').hidden&&cur){const p=cur;getWx(p,true).then(d=>{if(cur===p)renderDetail(d);}).catch(()=>{});}
+  if(!$('detail').hidden&&cur){const p=cur;getWx(p,true).then(d=>{if(cur===p)renderDetail(d);}).catch(()=>{});loadWarnings(p,true);}
   else if(!$('list').hidden)refreshList();
 }
 setInterval(autoRefresh,60000);
@@ -741,6 +756,52 @@ function showClkSel(){
     `<div><small>Wind / Böen</small>${v('wind_speed_10m',x=>Math.round(x))} / ${v('wind_gusts_10m',x=>Math.round(x)+'\u00a0km/h')}</div></div>`;
   el.hidden=false;$('clkHint').hidden=true;
   $('clkX').onclick=()=>{clkSel=null;renderClock();};
+}
+
+// ---------- Wetterwarnungen vom DWD (nur Deutschland) ----------
+// WFS-Abfrage der Gemeinde-Warnungen am Ort, ohne Geometrie; CORS ist beim DWD freigegeben.
+const warnCache={};
+const inDE=p=>p.lat>47.2&&p.lat<55.1&&p.lon>5.8&&p.lon<15.1;
+async function getWarnings(p,force){
+  const c=warnCache[p.id];if(c&&!force&&Date.now()-c.at<10*60000)return c.w;
+  const u='https://maps.dwd.de/geoserver/dwd/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=dwd:Warnungen_Gemeinden&outputFormat=application/json'+
+    '&propertyName=EVENT,HEADLINE,DESCRIPTION,INSTRUCTION,ONSET,EXPIRES,SEVERITY,EC_AREA_COLOR'+
+    `&CQL_FILTER=${encodeURIComponent(`INTERSECTS(THE_GEOM,POINT(${(+p.lat).toFixed(4)} ${(+p.lon).toFixed(4)}))`)}`;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error('warn');
+    const j=await r.json(),seen=new Set(),now=Date.now();
+    const w=(j.features||[]).map(f=>f.properties).filter(x=>x&&(!x.EXPIRES||Date.parse(x.EXPIRES)>now))
+      .filter(x=>{const k=x.HEADLINE+x.ONSET+x.EXPIRES;if(seen.has(k))return false;seen.add(k);return true;})
+      .sort((a,b)=>Date.parse(a.ONSET)-Date.parse(b.ONSET));
+    warnCache[p.id]={at:Date.now(),w};return w;
+  }finally{clearTimeout(to);}
+}
+const SMALL=new Set(['mit','und','oder','vor','von','bei','im','in','auf','an']);
+const warnTitle=x=>(x.EVENT||x.HEADLINE||'Warnung').toLowerCase().split(' ').map((w,i)=>i&&SMALL.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+function warnWhen(x){
+  const TZ='Europe/Berlin',dk=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:TZ});
+  const today=dk(Date.now()),tom=dk(Date.now()+864e5);
+  const day=t=>{const k=dk(t);return k===today?'heute':k===tom?'morgen':new Date(t).toLocaleDateString('de-DE',{weekday:'short',timeZone:TZ}).replace('.','');};
+  const hm=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:TZ});
+  const a=Date.parse(x.ONSET),b=x.EXPIRES?Date.parse(x.EXPIRES):null,now=Date.now();
+  const from=a<=now?'jetzt':`${day(a)} ${hm(a)}`;
+  const to=b==null?'':(dk(b)===dk(Math.max(a,now))?hm(b):`${day(b)} ${hm(b)}`);
+  const s=to?`${from} bis ${to}\u00a0Uhr`:`ab ${from}${a>now?'\u00a0Uhr':''}`;
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+const WARN_ICON='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.3L11 10.3H1z"/><path d="M6 4.8v2.4M6 8.7v.1"/></svg>';
+function showWarnings(html){for(const id of['warnUhr','warnOv']){const el=$(id);el.innerHTML=`<div class="lab">${WARN_ICON}Wetterwarnungen</div>`+html;el.hidden=false;}}
+async function loadWarnings(p,force){
+  if(!inDE(p)){for(const id of['warnUhr','warnOv'])$(id).hidden=true;return;}
+  if(!warnCache[p.id])showWarnings('<div class="none">Warnungen werden geladen …</div>');
+  let w;try{w=await getWarnings(p,force);}catch(e){if(cur===p&&!warnCache[p.id])showWarnings('<div class="none">Warnungen gerade nicht abrufbar.</div>');return;}
+  if(cur!==p)return;
+  if(!w.length){showWarnings(`<div class="none"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#30d158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7.5"/><path d="M5.8 9.2l2.2 2.2 4.2-4.6"/></svg>Keine Warnungen für ${esc(p.name)}.</div>`);return;}
+  showWarnings(w.map(x=>{const c=(x.EC_AREA_COLOR||'255 214 10').trim().split(/\s+/).join(',');
+    return `<details style="--wc:rgb(${c})"><summary><b>${esc(warnTitle(x))}</b><span>${esc(warnWhen(x))}</span></summary>`+
+      (x.DESCRIPTION?`<p>${esc(x.DESCRIPTION)}</p>`:'')+(x.INSTRUCTION?`<p class="in">${esc(x.INSTRUCTION.trim())}</p>`:'')+`</details>`;}).join('')+
+    '<div class="none" style="font-size:12px;padding-top:0">Quelle: Deutscher Wetterdienst · für Details antippen</div>');
 }
 
 function renderDetail(d){
