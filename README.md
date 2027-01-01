@@ -12,7 +12,7 @@ Kleine Werkzeuge, jedes in genau einer HTML-Datei.
 | 📝 [Notizen](https://andiveloper.github.io/single-page-tools/notizen/) | Markdown-Notizen in Ordnern, mit Vorschau, To-dos, Versionen und ZIP-Export. Alles bleibt im Browser. |
 | 🌲 [Schwarzwald-Webcams](https://andiveloper.github.io/single-page-tools/webcams/) | Aktuelle Bilder und Temperaturen aus dem Nordschwarzwald: Mummelsee, Hornisgrinde, Seibelseckle, Ruhestein und mehr. |
 | 🚄 [Zug-Gucker Achern](https://andiveloper.github.io/single-page-tools/zug-gucker/) | Wann welcher Zug am Bahnhof Achern durchfährt oder hält, als Gleisgrafik und Tagesplan (bis 14. Mai 2027), mit Logbuch für Güterzüge. |
-| 🥾 [Ausflüge mit Kindern](https://andiveloper.github.io/single-page-tools/wanderwege/) | Kinderfreundliche Wanderwege bis 5 km, Ausflugsziele und Museen im Umkreis von 50 km um Kappelrodeck, mit Filter für drinnen und draußen, Route und Abhaken. |
+| 🥾 [Ausflüge mit Kindern](https://andiveloper.github.io/single-page-tools/wanderwege/) | Kinderfreundliche Wanderwege bis 5 km, Ausflugsziele und Museen im Umkreis von 50 km um Kappelrodeck, mit Filter für drinnen und draußen, Route und Abhaken. „Zufall“ würfelt drei Vorschläge passend zu Wetter und Jahreszeit. |
 
 Auf der Übersichtsseite lassen sich die Karten umsortieren: lange drücken und ziehen. Die Reihenfolge bleibt im Browser gespeichert.
 
